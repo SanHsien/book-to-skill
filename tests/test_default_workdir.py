@@ -57,3 +57,40 @@ def test_metadata_records_the_workdir_the_run_used(monkeypatch, tmp_path):
     metadata = json.loads((workdir / "metadata.json").read_text(encoding="utf-8"))
     assert metadata["workdir"] == str(workdir)
     assert metadata["output_text"] == str(workdir / "full_text.txt")
+
+
+def test_env_override_expands_tilde(monkeypatch, tmp_path):
+    """BOOK_SKILL_WORKDIR="~/x" must mean $HOME/x, not a literal "./~/x".
+
+    Adapted from upstream PR #339 to this fork's default_output_dir().
+    """
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))  # expanduser on Windows
+    monkeypatch.setenv("BOOK_SKILL_WORKDIR", "~/bts-work")
+
+    assert default_output_dir() == tmp_path / "bts-work"
+
+
+def test_relative_env_override_is_made_absolute(monkeypatch, tmp_path):
+    """metadata.json records the workdir and cleanup deletes it, so a relative
+    value must not change meaning with the current directory (upstream PR #339)."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("BOOK_SKILL_WORKDIR", "rel-work")
+
+    result = default_output_dir()
+    assert result.is_absolute()
+    assert result == tmp_path / "rel-work"
+
+
+def test_env_override_does_not_resolve_symlinks(monkeypatch, tmp_path):
+    """prepare_output_dir refuses a symlinked workdir; resolving here would hide it."""
+    target = tmp_path / "real"
+    target.mkdir()
+    link = tmp_path / "link"
+    try:
+        link.symlink_to(target, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks unavailable on this host (WinError 1314 without Developer Mode)")
+    monkeypatch.setenv("BOOK_SKILL_WORKDIR", str(link))
+
+    assert default_output_dir() == link

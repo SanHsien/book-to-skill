@@ -13,7 +13,10 @@ def default_output_dir() -> Path:
     """
     override = os.environ.get("BOOK_SKILL_WORKDIR")
     if override:
-        return Path(override).expanduser()
+        # Absolute, not resolve(): a relative value recorded in metadata.json
+        # would name another directory from another cwd, and prepare_output_dir
+        # must still see (and refuse) a planted symlink. (Upstream PR #339.)
+        return Path(os.path.abspath(os.path.expanduser(override)))
     if os.name == "nt":
         local_app = os.environ.get("LOCALAPPDATA")
         if local_app:
