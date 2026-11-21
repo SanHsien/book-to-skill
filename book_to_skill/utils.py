@@ -303,6 +303,12 @@ _HE_CHAPTER = re.compile(r"^\s*(?:#{1,6}\s+)?פרק\s+([0-9]+)\b")
 # "Գլուխներ 5" ("chapters 5") from reading as chapter 5.
 _HY_CHAPTER = re.compile(r"^\s*(?:#{1,6}\s+)?գլուխ\s+([0-9]+)\b", re.IGNORECASE)
 
+# Georgian chapter headings: "თავი 1", "ᲗᲐᲕᲘ 12", "## თავი 2" (upstream #325).
+# Mtavruli capitals (U+1C90-U+1CBF) pair with Mkhedruli under re.IGNORECASE.
+# Requiring whitespace then a number keeps inflected ("თავში") and plural
+# ("თავები 5") forms out.
+_KA_CHAPTER = re.compile(r"^\s*(?:#{1,6}\s+)?თავი\s+([0-9]+)\b", re.IGNORECASE)
+
 # Korean chapter headings: "제1장 총칙", "## 제4장 근로시간과 휴식", "제6장의2 …".
 # 제 + Arabic numeral + a classifier (장 chapter / 편 part / 절 section / 관
 # subsection), with an optional "의N" branch suffix that Korean statutes use for
@@ -345,13 +351,30 @@ _FA_TEENS = (
     "یازدهم", "دوازدهم", "سیزدهم", "چهاردهم", "پانزدهم",
     "شانزدهم", "هفدهم", "هجدهم", "نوزدهم",
 )
-_FA_ONES_SET = frozenset(_FA_ONES)
+# Arabic chapter headings: "الفصل 1", "الفصل ١", "الفصل الأول", "الباب الثالث",
+# "باب ٢" (upstream #346). Arabic reuses the Persian matcher: both share the
+# script and the chapter word فصل. Arabic adds the definite article ال and باب.
+# Spelling variants (أ/إ/آ as ا, ى as ي) are folded by _AR_FOLD, codepoint for
+# codepoint; no Persian ordinal key contains those letters, and Persian ی
+# (U+06CC) differs from Arabic ي (U+064A). Ceiling: digits 1-99, ordinals 1-20;
+# fully vocalized headings (harakat) are not handled.
+_AR_ONES = (
+    "الاول", "الثاني", "الثالث", "الرابع", "الخامس",
+    "السادس", "السابع", "الثامن", "التاسع", "العاشر",
+)
+# 11-19 reuse the ones + عشر, except that 11 is الحادي, not الاول.
+_AR_TEEN_ONES = ("الحادي",) + _AR_ONES[1:9]
+_AR_FOLD = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي"})
+
+# 1-10 in either language are short enough to prefix an ordinary word, so
+# these require a separator after them.
+_FA_ONES_SET = frozenset(_FA_ONES + _AR_ONES)
 # After a short (1–10) word ordinal: end, whitespace, punctuation, or ZWNJ.
 _FA_SHORT_ORDINAL_TAIL = re.compile(r"^(?:$|\s|[.:\-—–：]|\u200c)")
 
 
 def _fa_ordinal_map() -> dict[str, int]:
-    """Persian chapter ordinals 1–34, including common spelling variants."""
+    """Persian ordinals 1–34 and Arabic ordinals 1–20, with spelling variants."""
     m: dict[str, int] = {}
     for i, w in enumerate(_FA_ONES, 1):
         m[w] = i
@@ -366,6 +389,13 @@ def _fa_ordinal_map() -> dict[str, int]:
     for i, w in enumerate(_FA_COMPOUND_ONES, 1):
         m[f"بیست و {w}"] = 20 + i
         m[f"سی و {w}"] = 30 + i
+    # Arabic ordinals 1-20, in the folded spelling _AR_FOLD produces.
+    for i, w in enumerate(_AR_ONES, 1):
+        m[w] = i
+    for i, w in enumerate(_AR_TEEN_ONES, 11):
+        m[f"{w} عشر"] = i
+    m["العشرون"] = 20
+    m["العشرين"] = 20  # oblique form, equally common in headings
     # Sanitization removes ZWNJ before detection; preserve the same ordinal
     # mapping for that spelling without restoring invisible characters.
     for key, value in list(m.items()):
@@ -379,7 +409,7 @@ _FA_STRIPPED_ORDINAL_KEYS = {
 }
 # Longest first so "چهاردهم" wins over "چهارم", "بیست و یکم" over nothing shorter.
 _FA_ORDINAL_KEYS = sorted(_FA_ORDINALS, key=len, reverse=True)
-_FA_LABEL_REST = re.compile(r"^\s*(?:فصل|بخش)\s+(.*)$")
+_FA_LABEL_REST = re.compile(r"^\s*(?:ال)?(?:فصل|بخش|باب)\s+(.*)$")
 _FA_DIGIT_HEAD = re.compile(rf"^([0-9{_FA_DIGITS}]+)(.*)$")
 # Digit form: same idea as the Korean trailing guard (no Latin case to lean on).
 _FA_DIGIT_TAIL = re.compile(r"^(?:\s*$|[.:\-—–：]|\s+\S)")
@@ -397,6 +427,7 @@ def _fa_chapter_number(s: str) -> int | None:
         if 1 <= n <= 99 and _FA_DIGIT_TAIL.match(dm.group(2)) is not None:
             return n
         return None
+    rest = rest.translate(_AR_FOLD)
     for key in _FA_ORDINAL_KEYS:
         if not rest.startswith(key):
             continue
@@ -827,6 +858,9 @@ def _match_chapter_number(
     hym = _HY_CHAPTER.match(s)
     if hym:
         return int(hym.group(1))
+    kam = _KA_CHAPTER.match(s)
+    if kam:
+        return int(kam.group(1))
 
     km = _KO_CHAPTER.match(s)
     if km:
@@ -859,9 +893,11 @@ def _chapter_number(line: str, prev_line: str | None = None) -> int | None:
     Greek ("Κεφάλαιο 1", "ΚΕΦΑΛΑΙΟ 12", "## Κεφάλαιο 2"),
     Hebrew ("פרק 1", "פרק 12", "## פרק 2"),
     Armenian ("Գլուխ 1", "ԳԼՈՒԽ 12", "## Գլուխ 2"),
+    Georgian ("თავი 1", "ᲗᲐᲕᲘ 12", "## თავი 2"),
     Korean ("제1장 총칙", "## 제4장 근로시간과 휴식"), and
     Persian ("فصل ۱", "فصل اول", "فصل بیست و یکم", "بخش ۲: مفاهیم",
-    "## فصل ۱: مقدمه", PDF-glued "فصل سی و چهارمخداحافظ…") heading styles — each
+    "## فصل ۱: مقدمه", PDF-glued "فصل سی و چهارمخداحافظ…"),
+    Arabic ("الفصل ١", "الفصل الأول", "الباب الثالث", "باب ٢") heading styles — each
     optionally preceded by a Markdown/AsciiDoc heading marker
     ("## Chapter 1" is a chapter heading just like "Chapter 1").
     """
