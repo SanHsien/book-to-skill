@@ -717,3 +717,19 @@ StandardPdfPipeline 文字／表格／fallback 驗收，因尚無既有本機模
 **水位**：commit 推到 `57f3db5`、PR 到 352、issue 到 350。`monitored` 移除已處理的 #325、#327、#331，改釘 #338、#345（皆 open，為上述延後項的觸發來源）。已採用的未合併 PR（#339、#340、#342、#344）不釘：本 fork 已有自己的版本，上游之後若改做法，會經由 commit 軸再次出現。
 
 **驗證**：見提交說明。
+
+## 2026-11-22：上游增量（PR #354、issue #353）與 sidecar fixture 補提交
+
+**範圍**：`upstream/master` 仍是 `57f3db5`（沒有新 commit）；新增 PR #354、issue #353；`monitored` 外，已採用的未合併 PR #342、#344 的 head 移動（`7f357805` → `35741bc`、`b6a0d804` → `e29b9d6`）。兩者的新 head 都只是把上游 master 合併進分支：以 `57f3db5` 為基準的變更集與舊 head 相對其 merge-base 的變更集逐行相同，PR 本身的內容沒變，本 fork 已採用的版本不必動。#354 head `4311b62d`（Stamina9，+122／−7，3 檔，0 則留言）對新增行掃描（判準八）0 命中。
+
+| 項目 | 判斷 | 證據與觸發條件 |
+| --- | --- | --- |
+| [#354](https://github.com/virgiliojr94/book-to-skill/pull/354)（未合併）與 issue [#353](https://github.com/virgiliojr94/book-to-skill/issues/353)：前 5 頁沒有文字的 PDF 被整份判為掃描檔、直接中止 | **採用**（本機 `084dffd`） | 缺陷在本 fork 相同：`book_to_skill/parsers/pdf.py` 的 `looks_image_only` 只探前 5 頁，空白就讓整份 PDF 在抽取前被拒，後面有文字的頁面永遠到不了抽取器。修法限於這個函式：前 5 頁空白時再用 `count_pages` 取總頁數，頁數不明或第 6 頁之後的探測失敗／逾時都改走一般抽取鏈，只有確認全文無字才給 OCR 提示。上游測試 6 筆中 4 筆紅（本機有 `pdftotext`，真 CLI 那筆有跑），套用後全綠。測試的括號式 `with (...)` 改成 `ExitStack`（Python 3.9） |
+
+**sidecar fixture 補提交**：上一輪移植 #307 時，`tests/fixtures/pdf_page_provenance.pdf` 被 `.gitignore` 的 `*.pdf`（擋本機書籍）排除、沒有進版控，本機測試因檔案在工作樹而綠，乾淨 clone 則三個 sidecar 測試檔以 FileNotFoundError 失敗（獨立驗收抓到）。已對這一個檔加否定規則並提交，blob `b701058` 與上游 `57f3db5` 的相同；從本機 repo 重新 `git clone` 到暫存目錄跑三個 sidecar 測試檔，12 passed。**教訓**：驗收要在乾淨 clone 上跑，工作樹裡多出的未追蹤檔會讓測試假綠。
+
+**更正**：上一輪回報寫 SkillSpector 重釘 13 筆，實際是 12 筆（DECISIONS 4、`tests/test_book_to_skill.py` 1、`tests/test_rtf_line_break.py` 3、`calibre.py` 1、`pdf.py` 3），另有 8 筆新 finding 審過後加入；commit 說明逐筆列的是 12 筆，數字錯在回報。
+
+**水位**：PR 推到 354、issue 推到 353；commit 不變（`57f3db5`）。`monitored` 仍釘 #338、#345（head 未動）。
+
+**驗證**：見提交說明。

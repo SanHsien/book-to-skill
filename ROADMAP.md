@@ -5,7 +5,7 @@
 
 ## 現況
 
-本 repo 把技術書與文件抽取成按章載入的 Agent 技能；抽取以本機為主，但宿主模型可能送內容到雲端，technical mode 首次也可能下載模型，不能宣稱整體完全離線（`AGENTS.md:7-8,26-31`）。2026-11-21 快照（`main` `283f4a7`）：open PR 0、Dependabot 與 code scanning open alert 0；CI、CodeQL、Deploy docs 在 `283f4a7` success；`Upstream check` 最近一次（`f0e115a`）failure。2026-11-20 增量審查（`2b2e787..53b2bd9`，[`REVIEW.md`](REVIEW.md)）的 F-01～F-03、H-01～H-02 已修並推上 main：過期鎖回收改由 OS 檔案鎖序列化（`2678def`）、RTF `\ucN` 與 fallback 跳過（`514c6b6`、`c00c85b`）、DOCX 定位點不輸出 Tab（`77f3da7`）、Part 編號解析（`e32ba5b`）、選配解析器 CI job 釘整棵依賴並在安裝後核對（`463feda`、`4e0179c`、`283f4a7`）。2026-11-21 增量審查上游到 `57f3db5`（v2.0.0／v2.0.1，PR 到 #352、issue 到 #350，`docs/DECISIONS.md` 同日條目）：採用 9 筆抽取修正與 PDF 頁碼 sidecar（`--pdf-page-sidecar`），v2.0 的 Search & Read 遠端 MCP 模式（libgen-mcp）不採用；#338 解壓上限與 #345 frontmatter YAML 檢查延後並釘在 `monitored`。仍未驗收：Docling 真實模型、以真實 Word 檔驗 F-02／F-03（`REVIEW.md`「尚未宣稱範圍」）。
+本 repo 把技術書與文件抽取成按章載入的 Agent 技能；抽取以本機為主，但宿主模型可能送內容到雲端，technical mode 首次也可能下載模型，不能宣稱整體完全離線（`AGENTS.md:7-8,26-31`）。2026-11-21 快照（`main` `283f4a7`）：open PR 0、Dependabot 與 code scanning open alert 0；CI、CodeQL、Deploy docs 在 `283f4a7` success；`Upstream check` 最近一次（`f0e115a`）failure。2026-11-20 增量審查（`2b2e787..53b2bd9`，[`REVIEW.md`](REVIEW.md)）的 F-01～F-03、H-01～H-02 已修並推上 main：過期鎖回收改由 OS 檔案鎖序列化（`2678def`）、RTF `\ucN` 與 fallback 跳過（`514c6b6`、`c00c85b`）、DOCX 定位點不輸出 Tab（`77f3da7`）、Part 編號解析（`e32ba5b`）、選配解析器 CI job 釘整棵依賴並在安裝後核對（`463feda`、`4e0179c`、`283f4a7`）。2026-11-21 增量審查上游到 `57f3db5`（v2.0.0／v2.0.1，PR 到 #354、issue 到 #353，`docs/DECISIONS.md` 2026-11-21、11-22 條目）：採用 10 筆抽取修正與 PDF 頁碼 sidecar（`--pdf-page-sidecar`），v2.0 的 Search & Read 遠端 MCP 模式（libgen-mcp）不採用；#338 解壓上限與 #345 frontmatter YAML 檢查延後並釘在 `monitored`。仍未驗收：Docling 真實模型、以真實 Word 檔驗 F-02／F-03（`REVIEW.md`「尚未宣稱範圍」）。
 
 ## 近期：可以直接動手
 
