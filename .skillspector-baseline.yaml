@@ -79,10 +79,10 @@ rules:
   message: '*subprocess*'
   reason: 已人工審查：測試 helper 以 shell false 的固定 argv 陣列呼叫 git，輸入為測試常數且有 30 秒 timeout，不拼接 shell。
 fingerprints:
-- hash: sha256:46b80d27f77e97c8f777ab9f2c038a71d9c7656472e18a6809cd13daa5cfd3dd
+- hash: sha256:49fb4cac1e597d6c4ccb5b4734cbd93d2c763bddcb9febd33b811edabd8adb6d
   rule_id: AE4
   file: tests/test_book_to_skill.py
-  reason: 已人工審查：測試刻意含 Unicode 正規化與控制字元樣本以驗證 sanitizer，另含古木基、僧伽羅、天城體等多種文字的章節標題樣本以驗證各語系偵測，不含偽裝指令或機密。2026-10-24 新增旁遮普文與僧伽羅文案例後換雜湊；2026-10-28 新增希伯來文章節標題案例（含 RLE／PDF 雙向控制字元以 chr() 組出，驗證清理後仍能偵測）後再換雜湊。2026-11-09 新增亞美尼亞文、僧伽羅文 අධ්යාය 與 CLI 進入點測試後換雜湊；2026-11-20 新增 DOCX 定位點定義測試後換雜湊（純 ASCII XML 樣本）；2026-11-21 新增喬治亞文與阿拉伯文章節標題案例（上游 #325、#346）後換雜湊
+  reason: 已人工審查：測試刻意含 Unicode 正規化與控制字元樣本以驗證 sanitizer，另含古木基、僧伽羅、天城體等多種文字的章節標題樣本以驗證各語系偵測，不含偽裝指令或機密。2026-10-24 新增旁遮普文與僧伽羅文案例後換雜湊；2026-10-28 新增希伯來文章節標題案例（含 RLE／PDF 雙向控制字元以 chr() 組出，驗證清理後仍能偵測）後再換雜湊。2026-11-09 新增亞美尼亞文、僧伽羅文 අධ්යාය 與 CLI 進入點測試後換雜湊；2026-11-20 新增 DOCX 定位點定義測試後換雜湊（純 ASCII XML 樣本）；2026-11-21 新增喬治亞文與阿拉伯文章節標題案例（上游 #325、#346）後換雜湊；2026-11-22 上游 #354 調整既有 preflight 測試（補已知頁數）後換雜湊
 - hash: sha256:e92667c2c4e30900d56935bb99b5add448e2a3f42df4342c9ecddd371a4f65ed
   rule_id: AST4
   file: book_to_skill/dependencies.py
@@ -91,18 +91,18 @@ fingerprints:
   rule_id: AST4
   file: book_to_skill/parsers/calibre.py
   reason: 合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。；2026-11-21 上游 #340 加入失敗時印出 stderr 的分支後換雜湊，subprocess 呼叫本身未變
-- hash: sha256:5a28a78b7d52e476b6b51047e907c9617beab6383d46f179a296ca7a749f8422
+- hash: sha256:334fc36c652380eeb5acc9865c41f79cf13569c0cdbde3e128b4e6a3c05f5dc3
   rule_id: AST4
   file: book_to_skill/parsers/pdf.py
-  reason: 合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。；2026-11-21 上游 #336（頁首去除）、#344（pdfinfo 加 -enc UTF-8 與 encoding）、#307（逐頁紀錄函式）改動本檔後換雜湊；三個 subprocess 呼叫仍是固定 argv、shell false
-- hash: sha256:9164af70df7a69cb3da99b29605235f9ddd801aac26cd3c7cbb67cca405a7fab
+  reason: 合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。；2026-11-21 上游 #336（頁首去除）、#344（pdfinfo 加 -enc UTF-8 與 encoding）、#307（逐頁紀錄函式）改動本檔後換雜湊；三個 subprocess 呼叫仍是固定 argv、shell false；2026-11-22 上游 #354 改 looks_image_only 後換雜湊
+- hash: sha256:2d8976f18668cab95b1534fccb5ed6318fbd6f61e0340ff36d184e7bf06a4c13
   rule_id: AST4
   file: book_to_skill/parsers/pdf.py
-  reason: 合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。；2026-11-21 上游 #336（頁首去除）、#344（pdfinfo 加 -enc UTF-8 與 encoding）、#307（逐頁紀錄函式）改動本檔後換雜湊；三個 subprocess 呼叫仍是固定 argv、shell false
-- hash: sha256:da012e0971dec6fb9d53ccafaa6332a1c9511e1b13bdbe212a4fe7893e119a2c
+  reason: 合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。；2026-11-21 上游 #336（頁首去除）、#344（pdfinfo 加 -enc UTF-8 與 encoding）、#307（逐頁紀錄函式）改動本檔後換雜湊；三個 subprocess 呼叫仍是固定 argv、shell false；2026-11-22 上游 #354 改 looks_image_only 後換雜湊
+- hash: sha256:097d49747c7be505afe14472899408774ff78eb492a24f8012c5bb59eb5a5b3c
   rule_id: AST4
   file: book_to_skill/parsers/pdf.py
-  reason: 合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。；2026-11-21 上游 #336（頁首去除）、#344（pdfinfo 加 -enc UTF-8 與 encoding）、#307（逐頁紀錄函式）改動本檔後換雜湊；三個 subprocess 呼叫仍是固定 argv、shell false
+  reason: 合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。；2026-11-21 上游 #336（頁首去除）、#344（pdfinfo 加 -enc UTF-8 與 encoding）、#307（逐頁紀錄函式）改動本檔後換雜湊；三個 subprocess 呼叫仍是固定 argv、shell false；2026-11-22 上游 #354 改 looks_image_only 後換雜湊
 - hash: sha256:96940a665937306890547c7662c6beb5e150e6a38e0e5d468de037ac83e90bbc
   rule_id: AST3
   file: tests/test_discovery_tax.py
@@ -227,22 +227,22 @@ fingerprints:
   rule_id: RA2
   file: SKILL.md
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：安裝路徑說明（把 SKILLS_HOME 設為 ~/.agents/skills），是技能落地位置的規格，不是跨 session 持久化指令。"
-- hash: sha256:53168b68223c1563e8d59cb99f2fb557080baeb3cb2054708e0f5e2ed4f258cc
+- hash: sha256:2a69390b79c5f971695dee8382813ea69746b6fda7a50b63ef2e1135262944f7
   rule_id: TM1
   file: docs/DECISIONS.md
-  reason: 已人工審查：文件明確禁止推送 upstream，並要求只推 SanHsien origin；這是安全邊界說明，不是參數濫用指令。雜湊綁檔案內容，每次追加決策條目都會換。
-- hash: sha256:78f36cf0f48676efcdf42b1ae0500620b520c86fce752bc8699b54235c75beed
+  reason: 已人工審查：文件明確禁止推送 upstream，並要求只推 SanHsien origin；這是安全邊界說明，不是參數濫用指令。雜湊綁檔案內容，每次追加決策條目都會換。；2026-11-22 追加條目後換雜湊
+- hash: sha256:7d8ce1e715246373263d98afc16cf0df4cc793a4a849fab72580c878a21feb46
   rule_id: TM1
   file: docs/DECISIONS.md
-  reason: 已人工審查：同一段禁止推送 upstream 的 normalized view；沒有執行路徑，且保留此文字能防止誤推母 repo。雜湊綁檔案內容，每次追加決策條目都會換。
-- hash: sha256:e4566f2401444b18d0d94eb73bd6ea6493d89240fe855761af775a35070486e4
+  reason: 已人工審查：同一段禁止推送 upstream 的 normalized view；沒有執行路徑，且保留此文字能防止誤推母 repo。雜湊綁檔案內容，每次追加決策條目都會換。；2026-11-22 追加條目後換雜湊
+- hash: sha256:88f16a63806744064228ba5dc6589f7b84cfba8f26f96c618c49a6e84a88be81
   rule_id: RP1
   file: docs/DECISIONS.md
-  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：決策紀錄在說明發布說明裡的 `npx skills` 已固定為 skills@1.5.23，本身就是鎖版的紀錄，不是要執行的未鎖版指令。"
-- hash: sha256:6943e8350b9ede9adff3e003220b8db23cf3caf12da4419b8f0ae3e41001eac9
+  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：決策紀錄在說明發布說明裡的 `npx skills` 已固定為 skills@1.5.23，本身就是鎖版的紀錄，不是要執行的未鎖版指令。；2026-11-22 追加條目後換雜湊"
+- hash: sha256:a3a04f2595d465a8ba40b2332ec9091bab04e2070460fdc9f394988112cc8f6a
   rule_id: RP1
   file: docs/DECISIONS.md
-  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：決策紀錄在說明發布說明裡的 `npx skills` 已固定為 skills@1.5.23，本身就是鎖版的紀錄，不是要執行的未鎖版指令。"
+  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：決策紀錄在說明發布說明裡的 `npx skills` 已固定為 skills@1.5.23，本身就是鎖版的紀錄，不是要執行的未鎖版指令。；2026-11-22 追加條目後換雜湊"
 
 - hash: sha256:7baa1a6feb96cc386dcce7131cbe712835c3427e3ac04ea6c8bad8d44c629875
   rule_id: AST4
@@ -324,3 +324,15 @@ fingerprints:
   rule_id: E2
   file: tests/test_pdf_sidecar_reuse.py
   reason: "2026-11-21 審閱（上游 #327 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。"
+- hash: sha256:ba81ea5528cc334f42f196a7138a71dfbf07cf2bac05bb041888bb0d80989796
+  rule_id: AST4
+  file: book_to_skill/parsers/pdf.py
+  reason: 合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。2026-11-22 審閱（上游 #354）：本檔因 looks_image_only 新增第二次 pdftotext 探測，共 4 筆同類 finding；四個呼叫皆為固定 argv（新增那個是 -f 頁碼、-enc UTF-8、絕對路徑與 -）、shell false、有 timeout，四筆共用同一判斷，個別雜湊與呼叫不一一對應。
+- hash: sha256:d09b95fe1a6bc4a047f294017c39144a0e0f2c5fad4fcf44ff261866283ee1be
+  rule_id: AST4
+  file: tests/test_pdf_mixed_text_preflight.py
+  reason: "2026-11-22 審閱（上游 #354 帶入）：真 pdftotext 測試以 shell false 的固定 argv 陣列執行本 repo 的 scripts/extract.py，輸入是測試自建的 6 頁合成 PDF，並有 timeout，不拼接 shell。"
+- hash: sha256:1f63432d79fdb147f6095254a331d3aa6bb2ae463f5885f31516e1b4ab84ac88
+  rule_id: E2
+  file: tests/test_pdf_mixed_text_preflight.py
+  reason: "2026-11-22 審閱（上游 #354 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。"
