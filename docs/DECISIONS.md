@@ -1,5 +1,13 @@
 # 維護決策
 
+## 2026-11-22：Step 7 token 預算標題去掉 CRITICAL（prompt audit 第 3 批）
+
+**決定**：`SKILL.md` Step 7 的「**TOKEN BUDGET RULE — CRITICAL (adaptive):**」改成「**Token budget (adaptive):**」。上游檔（`upstream/master` 同一行），fork 產品修正。
+
+**理由**：同段下一條就寫「These are per-file targets, not hard caps」。用 CRITICAL 標一條彈性指引，現行模型會把它當硬上限執行，跟段落本意相反。Step 9 的「CRITICAL TOKEN BUDGET」有 compaction 從尾端截斷的理由與範圍，保留不動；patterns.md 2,000／2,500 兩種上限只記 flag，不改。
+
+**重審條件**：上游改寫 Step 7 時以上游為準；適合回貢，但需維護者在當次對話同意。
+
 ## 2026-09-17：SkillSpector pin 移到 `82bbe8b`，gate 契約跟上新版
 
 **決定**：`requirements-security.txt` 從 `75bd6f3` 換到 `82bbe8b`（SanHsien/SkillSpector 同步上游 53 個

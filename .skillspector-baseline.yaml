@@ -22,8 +22,8 @@ reviewed_partials:
 - path: SKILL.md
   analyzer: static_patterns_tool_misuse
   reason_code: static_parse_limit
-  sha256: c8244d432871b47652ce132296ad9017d11f3b7d9f4eb492184eb1fdb1f1012b
-  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：轉換器產品規格（787 行，Steps 0–10）。2.12.0 的工具濫用分析器在長段落上碰到跨度上限；人工審過內容是給宿主 agent 的抽取與安裝步驟，沒有管線執行、遠端腳本或編碼字串。2026-11-09 重審：technical 模式告知句改寫（上游 #319 的 EPUB 後備說明），只增純文字說明，無指令、連結或編碼字串。"
+  sha256: 5877d076bcb479e62b13023019e2c2a43adb9a63f76707a7c4a6c90102179e3b
+  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：轉換器產品規格（787 行，Steps 0–10）。2.12.0 的工具濫用分析器在長段落上碰到跨度上限；人工審過內容是給宿主 agent 的抽取與安裝步驟，沒有管線執行、遠端腳本或編碼字串。2026-11-09 重審：technical 模式告知句改寫（上游 #319 的 EPUB 後備說明），只增純文字說明，無指令、連結或編碼字串。2026-11-22 重審：Step 7 標題「TOKEN BUDGET RULE — CRITICAL」改成「Token budget」，只改一行粗體標題文字。"
 rules:
 - id: SC4
   path: requirements-security.txt
@@ -167,10 +167,10 @@ fingerprints:
   rule_id: AST4
   file: tests/test_no_bytecode_pollution.py
   reason: 自我指涉：fixture 以 shell false 的固定 argv 執行唯讀的 git ls-files 列出追蹤檔，再複製到 pytest tmp_path；子命令為測試常數。
-- hash: sha256:7ea46646dde6ea5e762fda7f4095934dc45294ce5dec78a2674ba1d2aeab741a
+- hash: sha256:087d9072546b5bbb7905f3ce98e498953703d52f4786fe40c89f920629a71045
   rule_id: LP3
   file: SKILL.md
-  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：上游產品規格 frontmatter 沒有 allowed-tools／permissions；AGENTS.md 規定不得覆寫產品 SKILL.md。"
+  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：上游產品規格 frontmatter 沒有 allowed-tools／permissions；AGENTS.md 規定不得覆寫產品 SKILL.md。；2026-11-22 Step 7 標題改字後再換雜湊"
 - hash: sha256:f13010c4706a720c3e78786966a000aa7da14236aa9b32fbfdd53e423b0c04a3
   rule_id: P2
   file: .github/PULL_REQUEST_TEMPLATE.md
@@ -223,26 +223,26 @@ fingerprints:
   rule_id: P2
   file: tests/test_sanitize_bidi_controls.py
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：bidi 控制字元清理功能的測試樣本：刻意放入 LRE／RLE／RLO 與反向文字攻擊範例，測試要求 sanitize_extracted_text 把它們移除。"
-- hash: sha256:94582a6ae0257212293dc8c920c39993d08bce2f7257dc045335ad3cb519bedd
+- hash: sha256:6fa760839912ecb56540e474ca90535176d3991d5bd91e5f847c0041c4c0ba79
   rule_id: RA2
   file: SKILL.md
-  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：安裝路徑說明（把 SKILLS_HOME 設為 ~/.agents/skills），是技能落地位置的規格，不是跨 session 持久化指令。"
-- hash: sha256:2a69390b79c5f971695dee8382813ea69746b6fda7a50b63ef2e1135262944f7
+  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：安裝路徑說明（把 SKILLS_HOME 設為 ~/.agents/skills），是技能落地位置的規格，不是跨 session 持久化指令。；2026-11-22 Step 7 標題改字後再換雜湊"
+- hash: sha256:fa386ab680454631a498cbfa13019e8319f5d82ed99f532da1f258df749d57a0
   rule_id: TM1
   file: docs/DECISIONS.md
-  reason: 已人工審查：文件明確禁止推送 upstream，並要求只推 SanHsien origin；這是安全邊界說明，不是參數濫用指令。雜湊綁檔案內容，每次追加決策條目都會換。；2026-11-22 追加條目後換雜湊
-- hash: sha256:7d8ce1e715246373263d98afc16cf0df4cc793a4a849fab72580c878a21feb46
+  reason: 已人工審查：文件明確禁止推送 upstream，並要求只推 SanHsien origin；這是安全邊界說明，不是參數濫用指令。雜湊綁檔案內容，每次追加決策條目都會換。；2026-11-22 追加條目後換雜湊；2026-11-22 Step 7 標題改字後再換雜湊
+- hash: sha256:99b66414db53f04600af32a2b0b604ea891cb880a76f5dcd43be954791186d64
   rule_id: TM1
   file: docs/DECISIONS.md
-  reason: 已人工審查：同一段禁止推送 upstream 的 normalized view；沒有執行路徑，且保留此文字能防止誤推母 repo。雜湊綁檔案內容，每次追加決策條目都會換。；2026-11-22 追加條目後換雜湊
-- hash: sha256:88f16a63806744064228ba5dc6589f7b84cfba8f26f96c618c49a6e84a88be81
+  reason: 已人工審查：同一段禁止推送 upstream 的 normalized view；沒有執行路徑，且保留此文字能防止誤推母 repo。雜湊綁檔案內容，每次追加決策條目都會換。；2026-11-22 追加條目後換雜湊；2026-11-22 Step 7 標題改字後再換雜湊
+- hash: sha256:3da8a69f5cf4003017dabc16c404996647d90b333bd3ef315926eb2b7e0dfd18
   rule_id: RP1
   file: docs/DECISIONS.md
-  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：決策紀錄在說明發布說明裡的 `npx skills` 已固定為 skills@1.5.23，本身就是鎖版的紀錄，不是要執行的未鎖版指令。；2026-11-22 追加條目後換雜湊"
-- hash: sha256:a3a04f2595d465a8ba40b2332ec9091bab04e2070460fdc9f394988112cc8f6a
+  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：決策紀錄在說明發布說明裡的 `npx skills` 已固定為 skills@1.5.23，本身就是鎖版的紀錄，不是要執行的未鎖版指令。；2026-11-22 追加條目後換雜湊；2026-11-22 Step 7 標題改字後再換雜湊"
+- hash: sha256:22272936e55922ecad98218678223111f89d5972b2ee9f88d23303053dc00137
   rule_id: RP1
   file: docs/DECISIONS.md
-  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：決策紀錄在說明發布說明裡的 `npx skills` 已固定為 skills@1.5.23，本身就是鎖版的紀錄，不是要執行的未鎖版指令。；2026-11-22 追加條目後換雜湊"
+  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：決策紀錄在說明發布說明裡的 `npx skills` 已固定為 skills@1.5.23，本身就是鎖版的紀錄，不是要執行的未鎖版指令。；2026-11-22 追加條目後換雜湊；2026-11-22 Step 7 標題改字後再換雜湊"
 
 - hash: sha256:7baa1a6feb96cc386dcce7131cbe712835c3427e3ac04ea6c8bad8d44c629875
   rule_id: AST4

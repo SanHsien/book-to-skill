@@ -361,7 +361,7 @@ mkdir -p "$SKILLS_HOME/<skill_name>/chapters"
 
 ## Step 7 — Generate chapter summaries
 
-**TOKEN BUDGET RULE — CRITICAL (adaptive):**
+**Token budget (adaptive):**
 
 The per-chapter budget scales with `BOOK_TYPE` and `DEPTH`. Technical chapters need room for code and tables; study depth needs room for worked reasoning. Pick the budget from this matrix:
 
