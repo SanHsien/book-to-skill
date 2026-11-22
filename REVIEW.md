@@ -54,3 +54,4 @@ SkillSpector 的精確指紋綁檔案內容，本輪改了 `docs/DECISIONS.md`�
 - **沒有**看到本輪 commit 在 GitHub Actions 上的結果（尚未 push）；H-01 的 constraints 檔要等 CI 實跑才算驗證到 job 本身。
 - **沒有**對 `check_upstream_updates.py` 做實際網路執行。
 - 產生的技能目錄不在本 repo 工作樹，未掃描是否含原文。
+- 2026-11-21 上游增量移植（`docs/DECISIONS.md` 同日條目，本機 `main`，尚未 push）不在本輪審查範圍：`--pdf-page-sidecar` 只用 2 頁合成 fixture 驗過，**沒有**用真實書籍 PDF 驗頁碼對應；#344 的真 `pdfinfo` 測試因本機沒有 `pdfinfo` 而 skip，舊編碼語系的缺陷只由模擬測試釘住。

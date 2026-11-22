@@ -632,7 +632,7 @@ StandardPdfPipeline 文字／表格／fallback 驗收，因尚無既有本機模
 | 項目 | 判斷 | 證據與理由 |
 | --- | --- | --- |
 | `1efc6f4`（[#321](https://github.com/virgiliojr94/book-to-skill/pull/321)，12 檔 +207／−169） | 不採用 | 2026-11-02 已判不採用，現已合併，理由不變：只重構 12 個測試檔來消除 test smell，不改行為；本 fork 這些檔另有分歧（Windows gate、`test_repo_hygiene.py`），整批套用換不到行為保護 |
-| [#324](https://github.com/virgiliojr94/book-to-skill/pull/324)（blazardsky，head `010fdae9`，+22，6 檔）`.gitattributes` 的 `export-ignore` 與壓縮圖片 | 不採用 | 屬 issue #309（精簡安裝內容）的實作，2026-10-28 已判不採用。本 fork 的 `tests/`、`tools/validate_skill.py`、`docs/` 是驗收鏈的一部分，加 `export-ignore` 會讓 `git archive` 出來的副本缺少它們；本 fork 的 `.gitattributes` 另管行尾，不整檔搬 |
+| [#324](https://github.com/virgiliojr94/book-to-skill/pull/324)（blazardsky，head `010fdae9`，+22，6 檔）`.gitattributes` 的 export-ignore 與壓縮圖片 | 不採用 | 屬 issue #309（精簡安裝內容）的實作，2026-10-28 已判不採用。本 fork 的 `tests/`、`tools/validate_skill.py`、`docs/` 是驗收鏈的一部分，加 export-ignore 會讓 `git archive` 出來的副本缺少它們；本 fork 的 `.gitattributes` 另管行尾，不整檔搬 |
 | [#328](https://github.com/virgiliojr94/book-to-skill/pull/328)（eltociear，head `9ad61149`，+273／−3，5 檔） | 不採用 | 新增日文 README（266 行）並改 `README.md`、`README.ru.md`、`README.zh-CN.md` 各 2 行加語言連結。`AGENTS.md` 與 `FORK.md` 規定公開入口只維護 `README.md` 與 `README.en.md`，不新增或恢復其他語系 README，上游第三語系記錄略過 |
 | [#329](https://github.com/virgiliojr94/book-to-skill/pull/329)（dependabot，head `0a6221e4`，+2／−2，1 檔） | 不採用 | 只動上游 `codeql.yml`，`codeql-action` 4.39.1 → 4.39.3。本 fork 的 workflow 自持、由自己的 Dependabot 升版；沿用 #198／#213／#226／#303 的判斷 |
 
@@ -655,3 +655,65 @@ StandardPdfPipeline 文字／表格／fallback 驗收，因尚無既有本機模
 **決定**：新增 `requirements-ci-parsers.txt`，CI 以 `-c` 套用；版本取自 main 上最後一次綠燈 CI（`53b2bd9`，run 42651389101）實際安裝的版本。`pyproject.toml` 維持不釘（使用者照樣拿到現行版），已釘的 `pypdf`、`pdfminer.six`、`python-docx` 不重複列。檔名含 `requirements`，讓既有的 Dependabot pip 設定（directory `/`）每週升版，升版仍要過 CI。釘的是整棵解析結果（含 `defusedxml` 這個基礎依賴與 `lxml` 等間接依賴，共 31 個），不只直接依賴。兩個測試守住：`test_every_pip_install_in_the_optional_parser_job_is_constrained` 逐條檢查該 job 每個 `pip install` 指令（依換行與 `&&`／`||`／`;` 切開）都帶 `-c requirements-ci-parsers.txt`；`test_optional_parser_ci_job_pins_its_whole_dependency_tree` 要求基礎依賴、job 安裝的每個 extra 與 pytest 都已釘版，並沿已安裝套件的 metadata（以 Linux／Python 3.12 判斷 marker）走訪間接依賴，只在本機安裝版本等於釘定版本時採信該版本的 metadata。（2026-11-20 補：第一版只釘 5 個直接依賴、測試只比對一行安裝指令，獨立驗收指出後改成現狀。）本機 `.venv` 與釘定版本多數不同，上面的間接依賴走訪實際上幾乎不會執行，所以真正的閘門放在 CI：job 安裝後跑 `tools/check_ci_constraints.py --extras html,epub,docx,pdf,rtf`，比對實際安裝的每個套件與 constraints 檔加 `pyproject.toml` 的 `==` 釘版，未釘、版本不符或釘了卻沒裝都失敗（忽略 pip、setuptools、wheel 與本專案）。安裝指令的守門測試改用 shlex 切 token：認得 `pip3`、`pip3.12`、`python -m pip`、`install` 前的選項、多個空白，只出現在行尾註解的 `-c` 不算數。
 
 **不做 hash**：本 repo 其他安裝（`requirements-security.txt` 以 git commit 釘、lint／bandit 不釘）都沒有用 `--require-hashes`；這個 job 的權限是 `contents: read`、`persist-credentials: false`。版本已全部釘死，但沒有 hash，PyPI 上同版本的檔案被替換時擋不住。觸發條件：本 repo 引入 lockfile，或這個 job 取得寫入權限。
+
+## 2026-11-21：上游增量審查到 `57f3db5`（v2.0.0／v2.0.1，PR #332–#352、issue #334–#350）
+
+範圍：commit `e7bb659..57f3db5`（40 筆，`git diff --shortstat` 58 檔 +8626／−79，其中 `book_to_skill/remote/` 7 檔 +2672）；PR #332、#333、#335–#340、#342、#344–#347、#351、#352；issue #334、#341、#343、#348–#350；先前釘在 `monitored` 的 #325、#327、#331（三筆都已合併為 commit）。用 `git fetch upstream master` 與 `git fetch upstream pull/<n>/head` 唯讀取得；open PR 取 2026-11-21 當下的 head：#338 `d1efe0d1`、#339 `66f3ef9d`、#340 `cddb9896`、#342 `7f357805`、#344 `b6a0d804`、#345 `95e90356`，全部 0 則留言。對整段 commit diff 與 6 個 open PR 的 diff 掃新增行（判準八）：行內 40 個以上空白夾內容、`eval`／`exec`／`__import__`／`globalThis`／`pickle`／`b64decode`（判準八的同一組關鍵字）、120 字元以上的 base64、零寬／雙向控制／變體選擇符／tag 區字元／U+2800。命中皆為正常內容：#336 測試字串裡置中的 `CHAPTER 10`–`12`（頁首 fixture）、`tests/remote/test_security_boundaries.py` 用 AST 檢查 `__import__` 的一行、`CHANGELOG.md` 一個僧伽羅文字的 U+200D、`README.ja.md` 的表情符號 U+FE0F 與超長日文行；6 個 open PR 0 命中。`tests/fixtures/pdf_page_provenance.pdf`（2047 bytes）沒有 `/JavaScript`、`/OpenAction`、`/Launch`、`/EmbeddedFile`。
+
+**移植方式**：本 fork 歷史已重設（root `2b2e787`），與上游沒有共同 blob，一律按內容移植：先放上游測試確認紅燈，再以 `git apply` 套產品檔的 hunk；套不上（本 fork 該函式已分岔）就手動重做，差異寫在 commit 說明。上游作者保留在 `--author`。
+
+**採用（本次實作）**
+
+| 項目 | 本 fork 的證據 | 本機 commit |
+| --- | --- | --- |
+| `fa03c3c`（[#332](https://github.com/virgiliojr94/book-to-skill/pull/332)）RTF 後備路徑不再把 Word 的 `\pararsidN` 當段落 | 上游測試 26 筆中 5 筆紅；patch 只有行號位移，RTF 相關 70 passed | `f8653f2` |
+| `e2eb17e`（[#333](https://github.com/virgiliojr94/book-to-skill/pull/333)）`## Chapter 1 title` 這類句首大寫的 Markdown 章節標題 | 本 fork 的 `_HEADING_TAIL`（`utils.py:124`）比上游窄，patch 套不上，手動加 `_MARKED_LOWER_TITLE` 分支；只對有 `#`／`==` 標記的行放寬，裸行的 `Chapter 6 explores…` 仍判為散文。上游測試 3 筆中 2 筆紅 | `edb6de4` |
+| `3f8a6e2`（[#335](https://github.com/virgiliojr94/book-to-skill/pull/335)，issue [#334](https://github.com/virgiliojr94/book-to-skill/issues/334)）DOCX 表格儲存格內多段落不再黏成一段 | 本 fork 的 `_docx_inline_text` 是帶父節點的走訪（`77f3da7`），patch 套不上，把 `paragraph_boundaries` 開關加進那個走訪。上游 3 筆全紅。CLI 測試原本以 `-S` 排除所有選配套件，但本 fork 的 stdlib DOCX parser 要求 `defusedxml`，改成 `-S` 加只含 `defusedxml` 副本的 `PYTHONPATH`；不放整個 site-packages，否則 python-docx 也會進來，測不到後備路徑 | `7977abd` |
+| `667e9a9`（[#336](https://github.com/virgiliojr94/book-to-skill/pull/336)）章節開頭同時是頁首時不被當頁首刪掉 | 上游 7 筆中 5 筆紅；patch 只有行號位移，PDF 相關 83 passed | `ac0e543` |
+| `2ad4a8d`（[#325](https://github.com/virgiliojr94/book-to-skill/pull/325)）喬治亞文 `თავი N`、`1dd0b15`（[#346](https://github.com/virgiliojr94/book-to-skill/pull/346)）阿拉伯文「章」（fasl）與「門」（bab）標題 | #325 先前「等合併」，已合併；#346 同屬語言章節偵測。`utils.py` 已分岔，最小重做：`_KA_CHAPTER`、阿拉伯文序數 1–20 併進波斯文序數表、`_AR_FOLD` 拼寫折疊、標籤接受定冠詞與 bab 一詞（阿拉伯字母寫法見 commit 與測試，本檔不放 RTL 字串，以免自我掃描把混排文字判為無法評估的混淆指令）。上游 11 筆中 8 筆紅，`tests/test_book_to_skill.py` 271 passed | `73d0603` |
+| [#342](https://github.com/virgiliojr94/book-to-skill/pull/342)（Stamina9，head `7f357805`，+100／−1，未合併）與 issue [#341](https://github.com/virgiliojr94/book-to-skill/issues/341)：EPUB 的 XML 註解裡的 rootfile／manifest／spine 不再當成有效項目 | 缺陷在本 fork 重現：上游測試 5 筆中 4 筆紅。判準同 #302／#323：未合併但缺陷已重現、修法限於 `epub.py` 一個函式加兩處呼叫。`container.xml` 那一處因本 fork 的正則已有 #323 的空白容許，手動放 | `9556cbb` |
+| [#344](https://github.com/virgiliojr94/book-to-skill/pull/344)（Stamina9，head `b6a0d804`，+65／−1，未合併）與 issue [#343](https://github.com/virgiliojr94/book-to-skill/issues/343)：`pdfinfo` 輸出以 UTF-8 解碼 | **Windows 直接相關**：與已採用的 #117（`pdftotext -enc UTF-8`）同形；舊編碼的 Windows 語系下，metadata 有非 ASCII 字元時解碼失敗、頁數遺失。上游 3 筆中 2 筆紅（真 `pdfinfo` 那筆因本機沒有 `pdfinfo` 而 skip）。測試的括號式 `with (...)` 是 3.10 語法，本 fork 仍支援 3.9，改用 `ExitStack` | `4fab724` |
+| [#339](https://github.com/virgiliojr94/book-to-skill/pull/339)（divya0795，head `66f3ef9d`，+52／−1，未合併）`BOOK_SKILL_WORKDIR` 轉成絕對路徑 | **只取一半**：本 fork 的 `default_output_dir()`（`config.py:14-16`）早已 `expanduser`，`~` 那半不適用；相對路徑那半成立——`metadata.json` 的 `workdir` 原樣記下相對路徑，清理步驟從另一個目錄讀回就指向別處。改 `os.path.abspath`（不 `resolve()`，`prepare_output_dir` 仍看得到並拒絕 symlink）。測試改寫成呼叫本 fork 的 `default_output_dir()`，相對路徑那筆紅 | `b547033` |
+| [#340](https://github.com/virgiliojr94/book-to-skill/pull/340)（divya0795，head `cddb9896`，+51，未合併）`ebook-convert` 失敗時印出原因 | 本 fork 的 `calibre.py` 同樣吞掉 `stderr`，呼叫端只能說「請安裝 Calibre」，對 DRM 或壞檔是錯的建議。產品 hunk 手動放（本 fork 用逐次呼叫的輸出檔名），上游 2 筆測試原樣附加、皆紅 | `28dc65f` |
+| `6a8b756`（[#307](https://github.com/virgiliojr94/book-to-skill/pull/307)）＋`71510a3`（[#327](https://github.com/virgiliojr94/book-to-skill/pull/327)）＋`d9fc333`（[#331](https://github.com/virgiliojr94/book-to-skill/pull/331)）`--pdf-page-sidecar` 與 `pdf_pages.json` | `ROADMAP.md`〈評估 PDF 頁碼 sidecar〉的觸發條件（#327、#331 合併）成立，issue #326、#330 已關。見下方 | `9a9d898` |
+
+**PDF 頁碼 sidecar（ROADMAP 那一列的驗收）**
+
+- **公開旗標與輸出格式**：沿用上游的 `--pdf-page-sidecar` 與 `pdf_pages.json`（`schema_version: 1`；每個來源有 `source_sha256`、`full_text_extraction_method`、`status`、`reason`；每頁有 `physical_page`、`text`、`extraction_method`、`low_confidence_reasons`、`requires_manual_review`）。上游公開 CLI 是本 fork 的相容性契約（`AGENTS.md`〈開發原則〉），另訂一套只會讓照上游寫的技能在本 fork 失效。
+- **與上游不同的地方**：上游的來源雜湊來自 #224 的 re-run guard（每個來源都算 SHA-256 並寫進 `metadata.json`），本 fork 沒有採用 #224。這裡只在給了旗標、且輸入是 `.pdf` 時才算，算在抽取**之前**，不寫進 `metadata.json`；抽取期間檔案被改，之後的比對就不符，該來源標為 `unavailable`。`tests/fixtures/*.pdf` 加進 `.gitattributes` 標成 binary（fixture 含 CR 位元組，本 repo 預設 `* text=auto eol=lf`）。上游 `ci.yml` 的改動不搬：本 fork 的選配解析器 job 已裝 `pdf` extra。
+- **證據**：上游三個測試檔在本 fork 先紅（7 failed，另一檔 import 失敗），移植後 12 passed、2 subtests passed；頁碼對應由 fixture 釘住（第 1 頁有 ALPHA 沒有 BETA、第 2 頁有 BETA）。**無旗標時舊輸出不變**：以移植前的 commit（`git archive` 出的副本）與移植後各跑一次 fixture PDF 加 `README.md`，`full_text.txt` 逐位元組相同，`metadata.json` 除了 `workdir`／`output_text` 兩個路徑欄位外相同，也沒有產生 `pdf_pages.json`。
+- 說明寫在 `docs/architecture.md`〈Security〉（與上游同一處）。
+
+**已涵蓋，只核對**
+
+- `5db008a`（#323）：本 fork 已於 2026-11-09 以 `33b9325` 採用未合併版。對上游合併版逐行比對：`tests/test_epub_xml_attribute_spacing.py` 相同；`epub.py` 只剩本 fork 自己的差異（`text_from_soup`、去掉 `script`／`style`／`head`、補 `seen`），#323 的正則相同。
+- `8ea549f`（#337）CI 的 Python 3.9 改跑能提供 3.9 的映像：本 fork 已於 2026-11-05 自行修好（3.9 那條 leg 釘 `ubuntu-24.04`），workflow 自持，不搬。
+
+**不適用（本 fork 沒有該程式碼路徑）**
+
+| 項目 | 證據 |
+| --- | --- |
+| `ee8c04f`（#352）、`ee0bc70`（#351）、`65f9b1d`（#347）PDF 大綱標題比對與章節範圍結尾 | 改的是 `_is_chapter_content_boundary`、`_line_matches_outline_title`，都是 #315（`182e185`）大綱章節偵測帶進來的函式；本 fork 延後 #315，`grep -n "outline\|chapter_ranges" book_to_skill/utils.py` 0 筆。隨〈評估 PDF 大綱章節偵測〉那一列一起重看 |
+| issue [#348](https://github.com/virgiliojr94/book-to-skill/issues/348)（numeric／structural 偵測沒有 `chapter_ranges`） | 同上，本 fork 沒有 `chapter_ranges` |
+
+**不採用**
+
+| 項目 | 判斷 | 證據與理由 |
+| --- | --- | --- |
+| v2.0 Search & Read 遠端模式：`d84641f`、`f03e0ee`、`3aa866e`、`cf6c122`、`ae8a82d`、`c311f08`、`efe9025`、`500f82a`、`9281890`、`cdd5044`、`5ab8f56`、`2fe5c5d`、`e5b981d`、`dad950d`、`a0fcb8c`、`e60afaa`、`dec99dd`、`bdb2eb3`、`343cb9b`、`a3fd262`、`be9ccf9` | 不採用 | 新增 `book_to_skill/remote/`（7 檔 +2672）、`references/search-and-read.md` 與 `SKILL.md` 的 Mode 2：透過 MCP「書籍供應者」搜尋並逐段讀取整本書，預設對象是 `libgen-mcp`（Library Genesis），預設政策 `enabled_providers=["*"]`；Guided Setup 引導用 Docker 映像或 npm 套件安裝 libgen-mcp（皆取最新版、不釘版本）並改寫各宿主的 MCP 設定檔。三點都與本 fork 的邊界衝突：取得他人著作全文（`AGENTS.md`「不把他人著作的產生技能公開散布」與著作權立場）、裝未審查的第三方 MCP 且釘 `latest`（第三方 MCP 零信任）、改宿主設定。上游有加著作權確認閘門，但那是使用者按一次確認，不改變來源性質。與 `AGENTS.md:18-22`、`ROADMAP.md`〈刻意不做〉第一列同一類。重訪：無，除非維護者明確改變這條邊界 |
+| `185936c`、`57f3db5`（v2.0.0、v2.0.1 release） | 不採用 | 只改上游的 `CHANGELOG.md`、`pyproject.toml` 版本與 v2 計畫文件。本 fork 的 `CHANGELOG.md` 由 git-cliff 產生、不手改，版本號自持 |
+| `c57deb8`（CodeQL 註解） | 不採用 | 對 4 個 `except: pass` 只加註解、把 `except (KeyError, Exception)` 收成 `except Exception`，不改行為；本 fork 的 code scanning open alert 為 0（`ROADMAP.md` 2026-11-21 快照） |
+| `942033c`（#324）、`be16a0e`（#328）、`b2778f3`（#329） | 不採用 | 2026-11-09 已判，合併後理由不變：export-ignore 會讓 `git archive` 副本缺驗收鏈；第三語系 README 違反語言政策；上游自己的 `codeql.yml` 升版 |
+
+**延後（附觸發條件）**
+
+| 項目 | 判斷 | 證據與觸發條件 |
+| --- | --- | --- |
+| [#338](https://github.com/virgiliojr94/book-to-skill/pull/338)（anthonypalmeira，head `d1efe0d1`，+338／−31，8 檔）EPUB／DOCX 解壓上限 | 延後，等合併 | 缺口在本 fork 存在：`epub.py`、`docx.py` 的 `zipfile.ZipFile` 都沒有成員數、單檔、總量上限（`grep -n "MAX_\|file_size" book_to_skill/parsers/epub.py book_to_skill/parsers/docx.py` 0 筆）。但這支 PR 新增 `book_to_skill/archive.py`、替換 ebooklib 的 `EpubReader.read_file`（綁 ebooklib 內部實作）、動 `ci.yml` 與 `SECURITY.md`，不是小改動；上限值（32 MiB／128 MiB／10,000）也是政策選擇。釘在 `monitored`。觸發：合併、head 移動，或有人在本 fork 回報解壓炸彈；屆時只取 `archive.py` 與 zipfile 路徑，ebooklib 那半先查有無公開接口 |
+| [#345](https://github.com/virgiliojr94/book-to-skill/pull/345)（kdiogenes，head `95e90356`，+222／−4，4 檔）`validate_skill.py` 擋 YAML 解析器會拒收的 frontmatter | 延後，等合併 | 缺陷在本 fork 重現：`description: Clean Code: A Handbook…`（未加引號、含 `: `）的 SKILL.md，`tools/validate_skill.py` 回 0 warning、exit 0，但嚴格的 YAML loader 會拒收、技能整個載入失敗。但 PR 另改根目錄 `SKILL.md`（本 fork 已分岔、不覆寫）與 `docs/architecture.md`，驗證器那半是約 100 行啟發式規則加可選 PyYAML，新增 error 會改變既有技能的驗收結果。釘在 `monitored`。觸發：合併、head 移動，或本 fork 產出的技能因這類 frontmatter 載入失敗；屆時只取 `tools/validate_skill.py` 與測試 |
+| issue [#349](https://github.com/virgiliojr94/book-to-skill/issues/349)（PDF 純圖頁面沒有警告，`images_dropped` 為 null） | 備查 | 本 fork 相同：`images_dropped` 只有 EPUB 會算（`utils.py` 的 `count_epub_images` 分支），PDF 一律 `None`。沒有對應 PR，修法（以頁面文字量判斷）未定。觸發：上游出現修正 PR，或本 fork 遇到漏頁的實例 |
+| issue [#350](https://github.com/virgiliojr94/book-to-skill/issues/350)（生成指引：摘要優先、標未驗證事實、時效註記） | 備查 | 提議改 `SKILL.md` 的生成步驟，作者自述未量測；本 fork 不覆寫產品 `SKILL.md`。觸發：上游把它併進 `SKILL.md` |
+
+**水位**：commit 推到 `57f3db5`、PR 到 352、issue 到 350。`monitored` 移除已處理的 #325、#327、#331，改釘 #338、#345（皆 open，為上述延後項的觸發來源）。已採用的未合併 PR（#339、#340、#342、#344）不釘：本 fork 已有自己的版本，上游之後若改做法，會經由 commit 軸再次出現。
+
+**驗證**：見提交說明。
