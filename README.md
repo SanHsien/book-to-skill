@@ -232,3 +232,7 @@ book-to-skill 是免費的 MIT 專案，由原作者在個人時間維護。若�
 ## License
 
 MIT — 適用於本 repo 的轉換器（程式 + 技能定義），**不適用**於你拿來處理的任何書籍或文件。授權全文見 [`LICENSE.md`](LICENSE.md)，來源標示見 [`NOTICE.md`](NOTICE.md)。
+
+---
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/SanHsien)
