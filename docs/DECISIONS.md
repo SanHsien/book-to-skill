@@ -1,5 +1,9 @@
 # 維護決策
 
+## 2026-12-25：`pypdf` 前進到 7.4.2（安全）
+
+GitHub 高風險警示指出 `pypdf` 7.2.0 以前處理惡意 PDF 會耗盡資源。Dependabot PR #7 只到 7.2.0，之後的 7.3.1 到 7.4.2 又補了數項同類上限，所以直接釘 7.4.2。本 repo 只用 `PdfReader`、頁面文字與頁碼標籤。修正版都要 Python 3.10 以上，所以比照 `pdfminer.six` 加上版本條件：Python 3.9 不再隨 `pdf` 選項安裝有漏洞的 6.21.4，處理 PDF 改靠 `pdftotext`。以 7.4.2 實跑完整測試：950 passed、11 skipped，略過的都是平台權限或未安裝的 `docling`、`pdfinfo`。
+
 ## 2026-11-22：Step 7 token 預算標題去掉 CRITICAL（prompt audit 第 3 批）
 
 **決定**：`SKILL.md` Step 7 的「**TOKEN BUDGET RULE — CRITICAL (adaptive):**」改成「**Token budget (adaptive):**」。上游檔（`upstream/master` 同一行），fork 產品修正。

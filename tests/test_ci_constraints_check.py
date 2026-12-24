@@ -71,7 +71,7 @@ def test_expected_pins_combine_constraints_and_exact_pyproject_pins():
     pytest.importorskip("packaging")
     pins =checker.expected_pins(ROOT, ["html", "epub", "docx", "pdf", "rtf"])
     assert pins["lxml"] == "6.1.3"          # requirements-ci-parsers.txt
-    assert pins["pypdf"] == "6.21.4"        # pyproject.toml exact pin
+    assert pins["pypdf"] == "7.4.2"        # pyproject.toml exact pin
     assert pins["python-docx"] == "1.2.0"
     assert "trafilatura" in pins and "defusedxml" in pins
     # Only the extras the job installs: the technical extra is not installed.

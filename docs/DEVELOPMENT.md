@@ -43,9 +43,9 @@ pwsh -NoProfile -File tools\dev_check.ps1
 .venv\Scripts\python -m pip install -e ".[technical]"
 ```
 
-基礎套件仍支援 Python 3.9。`pdfminer.six` 與 `docling` 的已審查版本要求
-Python 3.10+，所以 Python 3.9 會略過這兩個 optional parser；`pypdf` 仍提供
-PDF 文字抽取備援。
+基礎套件仍支援 Python 3.9。`pypdf`、`pdfminer.six` 與 `docling` 的已審查版本要求
+Python 3.10+，所以 Python 3.9 會略過這三個 optional parser；在 3.9 處理 PDF
+要靠下面的 `pdftotext`。
 
 Windows 上的外部工具：
 
