@@ -462,3 +462,7 @@ commit 水位推到 `fece258123879acf4ac6535dc4986b32e13df0c9`；PR 水位 308�
 | #307／issue #306 | 不採用，等合併 | 新功能 `--pdf-page-sidecar`，不是缺陷。 |
 | #308 | 不採用 | docling-serve 遠端上傳，與硬性邊界衝突（同 #305）。 |
 | issue #309 | 不採用 | 安裝內容精簡的打包提案。 |
+
+## 2026-12-25：審查至 `f1ff43e`
+
+commit 水位推到 `f1ff43e4f0f940a45731b7736efd36a087c4a713`；PR 水位 450、issue 水位 451。採用與延後見 `docs/DECISIONS.md` 同日條目。

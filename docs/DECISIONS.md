@@ -745,3 +745,21 @@ StandardPdfPipeline 文字／表格／fallback 驗收，因尚無既有本機模
 **水位**：PR 推到 354、issue 推到 353；commit 不變（`57f3db5`）。`monitored` 仍釘 #338、#345（head 未動）。
 
 **驗證**：見提交說明。
+
+## 2026-12-25：上游 `57f3db5..f1ff43e`（86 commits，v2.1.0 之後）、PR 至 #450、issue 至 #451
+
+讀過 86 筆提交清單；動到 `book_to_skill/`、`scripts/`、`SKILL.md`、`GENERATION.md`、`tools/` 的提交逐筆判斷，其餘依檔案範圍判斷。
+
+| 項目 | 判斷 | 理由與觸發條件 |
+| --- | --- | --- |
+| `e75d6ff`（#356）PDF 圖片數 | **採用** | 原本登記的 issue #349 觸發條件（上游出現修正）成立。PDF 改用 `pdfimages -list` 計數，超過 5 張就和 EPUB 一樣提醒；沒有 `pdfimages` 時維持未知。`pdf_inspector` 那段不適用，該測試一併拿掉 |
+| `f026c4c` 的換行正規化與 `--version` | 不採用 | 上游在 `0763f5b` 自己撤回，`f1ff43e` 的樹裡沒有；正規化也會改變 `metadata.json` 的字數 |
+| `44cf624`（#359）、`1bdf5c7`（#354）、`9c51da2`（#344）、`4350de7`（#342）、`9b81bce`（#339） | 已涵蓋 | 本 fork 先前已採用未合併版或有自己的同等實作（`text_from_soup`） |
+| `bcd044c`（#358）、`e916be8`（#437） | 不適用 | 修的是 `chapter_ranges` 與 `ground_check`，本 fork 沒有。隨〈評估 PDF 大綱章節偵測〉一起重看 |
+| `ground_check`（Step 9.5b）、`provenance.json`、`GENERATION.md` 拆分 | 延後 | 新功能，且要覆寫本 fork 已分岔的 `SKILL.md`；`ground_check` 還有未修的誤判（issue #433、#451）。觸發：這兩個 issue 修好，或維護者要核對產出內容 |
+| `9baabde`（#432）產出的技能指向已刪目錄 | 不適用 | 本 fork 的範本沒有 `Full text:` 那一行 |
+| `f1271d4`（#440）裝缺少的抽取器前先問 | 已涵蓋 | 本 fork 的呼叫固定帶 `--install-missing ask` |
+| Studio（`ui/`）、安裝腳本、evals、治理 workflow、文章與多語 README | 不採用 | 不是抽取與產出功能，或是上游自己的治理 |
+| #444、#448、issue #442（RTF 刪掉引號與破折號）、#447、#366 | 備查 | 上游未修或未合併。觸發：合併，或本 fork 遇到實例 |
+
+`monitored` 的 #338、#345 仍開啟、head 未動，維持延後。CodeQL action 升到 4.39.7。
