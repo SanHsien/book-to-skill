@@ -1,8 +1,8 @@
 {
   "deferrals": {
     "docling": {
-      "deferredLatest": "2.148.0",
-      "reason": "2026-11-06 重評：已核對官方 v2.143.0–v2.148.0 release notes，包含 OCR 文字層替換、PDF 字元正規化、pipeline backend 卸載調整，以及 2.148.0 的 surya v2.5、iCalendar backend 與多項 parser／TableFormer 修正，均無 security 或 breaking 項目；OSV 對現有 2.132.0 查詢回傳空結果（不代表完整安全保證）。尚無既有本機模型，未做 StandardPdfPipeline 文字／表格／fallback 驗收，故維持 2.132.0，不宣稱新版不相容。只延後已評估的 2.148.0；PyPI 超過此版即失效，或具備既有本機模型時提前重評。歷史評估見 docs/DECISIONS.md 的 2026-10-09 與 2026-11-06 紀錄。"
+      "deferredLatest": "2.159.2",
+      "reason": "2026-12-25 重評：讀過官方 v2.149.0–v2.159.2 release notes，內容是各格式解析修正（LaTeX、JATS、DOCX、PPTX、XLSX）、ASR 與服務端功能；提到 security 的兩筆只改說明文件，沒有標示 breaking。OSV 對現有 2.132.0 查詢回傳空結果（不代表完整安全保證）。本 fork 用到的 PDF 流程仍沒有本機模型可驗收，故維持 2.132.0，不宣稱新版不相容。只延後到 2.159.2；PyPI 超過此版即失效。歷史評估見 docs/DECISIONS.md。"
     }
   }
 }
