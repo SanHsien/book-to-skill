@@ -460,3 +460,50 @@ def test_report_exit_code_accepts_explicit_binary_scope_exclusion_counted_as_com
 PARTIAL_PATH = "README.en.md"
 PARTIAL_ANALYZER = "static_patterns_tool_misuse"
 REVIEWED = frozenset({(PARTIAL_PATH, PARTIAL_ANALYZER, "static_parse_limit")})
+
+
+def _caveats_report(reason_code="reference_missing", **overrides):
+    report = _complete_report()
+    completeness = {
+        "status": "complete_with_caveats",
+        "is_complete": True,
+        "ledger_exceptions": [
+            {
+                "outcome": "partial",
+                "phase": "reference_resolution",
+                "reason_code": reason_code,
+                "path": "SKILL.md",
+                "start_line": 12,
+                "end_line": 12,
+                "fatal": False,
+            }
+        ],
+        "references": [
+            {
+                "source_path": "SKILL.md",
+                "line": 12,
+                "target_path": None,
+                "status": "missing",
+                "disposition": "partial",
+            }
+        ],
+    }
+    report["analysis_completeness"].update({**completeness, **overrides})
+    return report
+
+
+def test_report_exit_code_accepts_a_scan_with_only_missing_references():
+    assert report_exit_code(_caveats_report()) == 0
+
+
+@pytest.mark.parametrize(
+    "report",
+    [
+        _caveats_report(reason_code="reference_unresolved"),
+        _caveats_report(is_complete=False),
+        _caveats_report(ledger_exceptions=[]),
+        _caveats_report(references=[]),
+    ],
+)
+def test_report_exit_code_rejects_caveats_it_cannot_explain(report):
+    assert report_exit_code(report) == 2

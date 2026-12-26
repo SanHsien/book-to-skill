@@ -80,7 +80,19 @@ def _reference_exceptions_accounted(
                 for item in references
             )
         )
-    if (
+    if completeness.get("status") == "complete_with_caveats":
+        # SkillSpector 2.13.4+: everything was inspected and only missing references remain.
+        if (
+            completeness.get("is_complete") is not True
+            or has_static_partials
+            or not exceptions
+            or any(
+                not isinstance(item, dict) or item.get("reason_code") != "reference_missing"
+                for item in exceptions
+            )
+        ):
+            return False
+    elif (
         completeness.get("status") != "partial"
         or completeness.get("is_complete") is not False
         or not (exceptions or has_static_partials)
