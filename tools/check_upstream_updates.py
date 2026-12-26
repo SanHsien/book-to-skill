@@ -507,6 +507,32 @@ def _pull_request_page(
     return items, next_cursor if more else None
 
 
+def _same_instant(first: dict, second: dict) -> bool:
+    created = first.get("createdAt")
+    return created is not None and created == second.get("createdAt")
+
+
+def _newest_first(previous: dict, current: dict) -> bool:
+    """Whether two neighbours are in listing order.
+
+    GitHub sorts by creation time, which has a resolution of one second. Pull requests opened in
+    the same second can come back in either number order; anything else out of order means the
+    pages shifted while they were read.
+    """
+    if previous["number"] == current["number"]:
+        return False
+    return previous["number"] > current["number"] or _same_instant(previous, current)
+
+
+def _reaches(batch: list[dict], floor: int) -> bool:
+    """Whether nothing above ``floor`` can still be on a later page.
+
+    An item at the floor proves that, unless it shares its second with the last item of the page:
+    the next page may then open with a higher number from the same second.
+    """
+    return any(item["number"] <= floor and not _same_instant(item, batch[-1]) for item in batch)
+
+
 def _scan_pull_requests(slug: str, watermark: int, cap: int | None) -> TicketScan | None:
     items: list[dict] = []
     cursor = None
@@ -517,22 +543,21 @@ def _scan_pull_requests(slug: str, watermark: int, cap: int | None) -> TicketSca
         if page is None:
             return None
         batch, cursor = page
-        numbers = [item["number"] for item in batch]
-        if items:
-            numbers.insert(0, items[-1]["number"])
+        ordered = [*items[-1:], *batch]
         if any(
-            previous <= current for previous, current in zip(numbers, numbers[1:], strict=False)
+            not _newest_first(previous, current)
+            for previous, current in zip(ordered, ordered[1:], strict=False)
         ):
             return None
         items.extend(batch)
-        if cursor is None or any(item["number"] <= watermark + 1 for item in batch):
+        if cursor is None or _reaches(batch, watermark + 1):
             break
         if cursor in cursors:
             return None
         cursors.add(cursor)
     listed = frozenset(item["number"] for item in items)
     floor = min(listed, default=None)
-    complete = cursor is None or (floor is not None and floor <= watermark + 1)
+    complete = cursor is None or _reaches(items, watermark + 1)
     new = sorted((item for item in items if item["number"] > watermark), key=lambda i: i["number"])
     return TicketScan(
         new, complete, cap or len(items), listed=listed, floor=floor, watermark=watermark
