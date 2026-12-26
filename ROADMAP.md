@@ -1,11 +1,11 @@
 # 路線圖
 
 > 本 repo 後續工作的單一真相源。做完一項，就在同一個 commit 刪掉那一列；新工作只加在這裡。
-> 現況段的數字是 2026-11-21 依本機 `main`（上游審查 commit 之後）查的快照，開工前先重查 GitHub。
+> 現況段的數字是 2026-12-27 查的快照，開工前先重查 GitHub。
 
 ## 現況
 
-本 repo 把技術書與文件抽取成按章載入的 Agent 技能；抽取以本機為主，但宿主模型可能送內容到雲端，technical mode 首次也可能下載模型，不能宣稱整體完全離線（`AGENTS.md:7-8,26-31`）。2026-11-21 快照（`main` `283f4a7`）：open PR 0、Dependabot 與 code scanning open alert 0；CI、CodeQL、Deploy docs 在 `283f4a7` success；`Upstream check` 最近一次（`f0e115a`）failure。2026-11-20 增量審查（`2b2e787..53b2bd9`，[`REVIEW.md`](REVIEW.md)）的 F-01～F-03、H-01～H-02 已修並推上 main：過期鎖回收改由 OS 檔案鎖序列化（`2678def`）、RTF `\ucN` 與 fallback 跳過（`514c6b6`、`c00c85b`）、DOCX 定位點不輸出 Tab（`77f3da7`）、Part 編號解析（`e32ba5b`）、選配解析器 CI job 釘整棵依賴並在安裝後核對（`463feda`、`4e0179c`、`283f4a7`）。2026-11-21 增量審查上游到 `57f3db5`（v2.0.0／v2.0.1，PR 到 #354、issue 到 #353，`docs/DECISIONS.md` 2026-11-21、11-22 條目）：採用 10 筆抽取修正與 PDF 頁碼 sidecar（`--pdf-page-sidecar`），v2.0 的 Search & Read 遠端 MCP 模式（libgen-mcp）不採用；#338 解壓上限與 #345 frontmatter YAML 檢查延後並釘在 `monitored`。仍未驗收：Docling 真實模型、以真實 Word 檔驗 F-02／F-03（`REVIEW.md`「尚未宣稱範圍」）。
+本 repo 把技術書與文件抽取成按章載入的 Agent 技能；抽取以本機為主，但宿主模型可能送內容到雲端，technical mode 首次也可能下載模型，不能宣稱整體完全離線（`AGENTS.md:7-8,26-31`）。2026-12-27 快照（`main` `0d3e456`）：open PR 0、Dependabot 與 code scanning open alert 0，CI、CodeQL、Deploy docs 都是 success。CI 只在 Windows 跑。自我掃描用 SkillSpector 2.14.0，沒有未審的 finding。上游已審到 commit `c5eb6e8`、PR #453、issue #451；下列各項的觸發條件這次逐項重查，都還沒成立。
 
 ## 近期：可以直接動手
 
