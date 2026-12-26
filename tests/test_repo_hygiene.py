@@ -117,14 +117,14 @@ def test_optional_document_parsers_pin_reviewed_security_releases():
 
 _OPTIONAL_PARSER_JOB = "test-optional-parsers"
 _CI_CONSTRAINTS = "requirements-ci-parsers.txt"
-# The job runs on ubuntu-latest with Python 3.12; dependency markers are judged
+# The job runs on windows-latest with Python 3.12; dependency markers are judged
 # for that platform, not for the machine running this test.
 _CI_MARKER_ENVIRONMENT = {
     "extra": "",
-    "os_name": "posix",
-    "sys_platform": "linux",
-    "platform_system": "Linux",
-    "platform_machine": "x86_64",
+    "os_name": "nt",
+    "sys_platform": "win32",
+    "platform_system": "Windows",
+    "platform_machine": "AMD64",
     "platform_python_implementation": "CPython",
     "implementation_name": "cpython",
     "python_version": "3.12",

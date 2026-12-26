@@ -5,7 +5,8 @@
 #
 # The whole resolved set, transitive dependencies included, as installed by the
 # last green run of this job before pinning (main 53b2bd9, run 42651389101,
-# ubuntu-latest, Python 3.12). pypdf, pdfminer.six and python-docx are pinned in
+# ubuntu-latest, Python 3.12). The job moved to windows-latest on 2026-12-26,
+# which adds colorama (pytest needs it on Windows only). pypdf, pdfminer.six and python-docx are pinned in
 # pyproject.toml and are not repeated here.
 # tests/test_repo_hygiene.py checks that the tree stays fully pinned.
 babel==2.18.0
@@ -13,6 +14,7 @@ beautifulsoup4==4.15.0
 certifi==2026.10.23
 cffi==2.1.1
 charset-normalizer==3.5.2
+colorama==0.4.6
 courlan==1.4.0
 cryptography==50.0.2
 dateparser==1.5.0

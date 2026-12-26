@@ -78,7 +78,7 @@ key set 必須完全對應；這只表示路徑樣式文字無法解析，不放
 `skillspector.exe`。若掃描器裝在另一個環境，可傳
 `-SkillSpectorPython <python.exe 路徑>`。
 
-push 到 `main`（以及外部 PR）時，GitHub 另在 Ubuntu 跑 3.9–3.13 矩陣、smoke extraction、bandit，以及本 fork 新增的 Windows job。
+push 到 `main`（以及外部 PR）時，GitHub 在 Windows 跑最低版 3.9 與最新版 3.13、選配解析器測試，以及本 fork 的完整 gate（3.12）；smoke extraction、bandit、ruff 與平台無關，留在 Linux runner。
 
 ## 不要做的事
 

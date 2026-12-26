@@ -14,13 +14,15 @@ permissions:
 jobs:
   test:
     name: test (py${{ matrix.python-version }})
-    # setup-python has no Python 3.9 build for Ubuntu 26.04 (ubuntu-latest), so 3.9 is pinned to 24.04;
-    # re-evaluate when the ubuntu-24.04 runner is retired or stops supporting 3.9.
-    runs-on: ${{ matrix.python-version == '3.9' && 'ubuntu-24.04' || 'ubuntu-latest' }}
+    # Fork: Windows only, on the lowest and newest supported Python.
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.9", "3.13"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
@@ -33,7 +35,10 @@ jobs:
 
   test-optional-parsers:
     name: optional parsers (py3.12)
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

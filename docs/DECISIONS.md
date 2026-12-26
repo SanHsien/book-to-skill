@@ -774,3 +774,9 @@ StandardPdfPipeline 文字／表格／fallback 驗收，因尚無既有本機模
 - #452（離線脈絡預算報告）不採用：上游已關閉，沒有合併。
 
 水位：commit `73e97b2fb028e8fad11edb2ec8602ce2929742ba`；PR `#452`；issue `#451` 不變。
+
+## 2026-12-26：CI 只在 Windows 跑
+
+維護者只使用 Windows（2026-12-22 決定不維護 macOS 與 Linux）。主測試與選配解析器測試改在 Windows 跑，Python 只留最低版 3.9 與最新版 3.13。`requirements-ci-parsers.txt` 因此多釘一個 `colorama`。同步上游時不要帶回 Linux 測試矩陣。
+
+**重審條件**：要在 Linux 或 macOS 上實際使用時。
