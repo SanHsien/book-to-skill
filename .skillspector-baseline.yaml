@@ -8,22 +8,37 @@
 # New findings are NOT suppressed automatically -- they fail tools/dev_check.ps1 until
 # someone reviews them and adds a fingerprint + reason here (or fixes the content).
 version: 2
-scanner_version: 2.12.0
+scanner_version: 2.14.0
 # reviewed_partials: files a bounded static parser could not finish, reviewed by hand.
 # tools/run_skillspector.py strips this key before the scanner reads the baseline;
 # tools/check_skillspector_report.py accepts the matching degraded analyzer only while
 # the file's SHA-256 (as staged, LF) still equals `sha256`.
 reviewed_partials:
-- path: README.en.md
-  analyzer: static_patterns_tool_misuse
-  reason_code: static_parse_limit
-  sha256: a334006e79dbe211e617df5ae9570aed4196f787f078c2ab10daa3e64cd6a005
-  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：英文入口說明（267 行）。2.12.0 的工具濫用分析器在長段落上碰到跨度上限；人工審過沒有管線執行、遠端腳本、權限放寬或編碼字串，只有安裝與使用範例。"
 - path: SKILL.md
   analyzer: static_patterns_tool_misuse
   reason_code: static_parse_limit
   sha256: 5877d076bcb479e62b13023019e2c2a43adb9a63f76707a7c4a6c90102179e3b
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：轉換器產品規格（787 行，Steps 0–10）。2.12.0 的工具濫用分析器在長段落上碰到跨度上限；人工審過內容是給宿主 agent 的抽取與安裝步驟，沒有管線執行、遠端腳本或編碼字串。2026-11-09 重審：technical 模式告知句改寫（上游 #319 的 EPUB 後備說明），只增純文字說明，無指令、連結或編碼字串。2026-11-22 重審：Step 7 標題「TOKEN BUDGET RULE — CRITICAL」改成「Token budget」，只改一行粗體標題文字。"
+- path: book_to_skill/dependencies.py
+  analyzer: static_patterns_tool_misuse
+  reason_code: static_parse_limit
+  sha256: ebd0ca116b9836f20d05d46f197951f7af5a6bf9e68dd676398d65072b589a99
+  reason: "2026-12-27 隨 SkillSpector 2.14.0 審閱：卡在 pip install 的 *packages 展開。套件名稱取自程式內寫死的對照表，參數以清單傳遞、不經 shell，且安裝前會先問使用者或看明確的開關。"
+- path: tests/test_unbalanced_code_fence.py
+  analyzer: static_patterns_tool_misuse
+  reason_code: static_parse_limit
+  sha256: 700d7946c90b9cbd9439bfce9a23c4fd3bbb5d370ff0a561834d2c07c5824dad
+  reason: "2026-12-27 隨 SkillSpector 2.14.0 審閱：卡在測試資料裡刻意不成對的程式碼區塊標記。整檔只有字串與計數斷言，不執行任何命令。"
+- path: tools/check_upstream_updates.py
+  analyzer: static_patterns_tool_misuse
+  reason_code: static_parse_limit
+  sha256: df4baaf3acd05e7f5dbb5e4d5809aeb03de949a6a3b53decd04f9a13b49dadde
+  reason: "2026-12-27 隨 SkillSpector 2.14.0 審閱：卡在 gh 的 *args 展開。只以清單參數呼叫 git 與 gh 做唯讀查詢，不經 shell，各有逾時；與艦隊正本逐位元組相同。"
+- path: tools/dev_check.ps1
+  analyzer: static_patterns_tool_misuse
+  reason_code: static_parse_limit
+  sha256: f83c7cb372259726c011a21b2fc6ac87f42a0b0bb2afe234b2ad753b41c46307
+  reason: "2026-12-27 隨 SkillSpector 2.14.0 審閱：卡在以變數呼叫的 Python 執行檔（& $pythonExe @Arguments）。執行檔只來自 repo 的 .venv、PATH 或維護者傳入的路徑，參數都是寫死的清單，沒有 Invoke-Expression 或下載執行。"
 rules:
 - id: SC4
   path: requirements-security.txt
@@ -79,263 +94,347 @@ rules:
   message: '*subprocess*'
   reason: 已人工審查：測試 helper 以 shell false 的固定 argv 陣列呼叫 git，輸入為測試常數且有 30 秒 timeout，不拼接 shell。
 fingerprints:
-- hash: sha256:49fb4cac1e597d6c4ccb5b4734cbd93d2c763bddcb9febd33b811edabd8adb6d
+- hash: sha256:ff9a9942e77ce7598c92cb97b9f054a5b4c3e6e711d31bcce5c8c07c082e6ca2
   rule_id: AE4
   file: tests/test_book_to_skill.py
   reason: 已人工審查：測試刻意含 Unicode 正規化與控制字元樣本以驗證 sanitizer，另含古木基、僧伽羅、天城體等多種文字的章節標題樣本以驗證各語系偵測，不含偽裝指令或機密。2026-10-24 新增旁遮普文與僧伽羅文案例後換雜湊；2026-10-28 新增希伯來文章節標題案例（含 RLE／PDF 雙向控制字元以 chr() 組出，驗證清理後仍能偵測）後再換雜湊。2026-11-09 新增亞美尼亞文、僧伽羅文 අධ්යාය 與 CLI 進入點測試後換雜湊；2026-11-20 新增 DOCX 定位點定義測試後換雜湊（純 ASCII XML 樣本）；2026-11-21 新增喬治亞文與阿拉伯文章節標題案例（上游 #325、#346）後換雜湊；2026-11-22 上游 #354 調整既有 preflight 測試（補已知頁數）後換雜湊
-- hash: sha256:e92667c2c4e30900d56935bb99b5add448e2a3f42df4342c9ecddd371a4f65ed
+- hash: sha256:276cdd182fefcab2787a5b4c7b952a0fc159b218757e93c07e11020d8917942d
   rule_id: AST4
   file: book_to_skill/dependencies.py
   reason: 合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。
-- hash: sha256:20c4d788ba1e3ac885da17d9401e6dbec91e52bda9b44f69b3d089d4521277c2
+- hash: sha256:bbebe01cc1f50395cd6243b472377346d4b503ef91f5adf8697f51dff6a69c99
   rule_id: AST4
   file: book_to_skill/parsers/calibre.py
   reason: 合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。；2026-11-21 上游 #340 加入失敗時印出 stderr 的分支後換雜湊，subprocess 呼叫本身未變
-- hash: sha256:96940a665937306890547c7662c6beb5e150e6a38e0e5d468de037ac83e90bbc
+- hash: sha256:ed1ca06a79d09767699bab1d004386f36070f34a742d1c8feecf7fb33eb2f11e
   rule_id: AST3
   file: tests/test_discovery_tax.py
   reason: 自我指涉：tests/test_discovery_tax.py 內的 __import__("re") 是測試輔助程式碼的行內寫法慣例，模組名稱是程式內寫死的常數，非外部輸入。
-- hash: sha256:5b9c0ea7614d75dd719d7015b5ec9a12871c62045c28bdc071a358742b81963f
+- hash: sha256:65b77c6704b3abeb606fda53e358e8a0258a8bc61b4ccb6cebeb26935d670d3e
   rule_id: AST7
   file: tests/test_html_block_boundaries.py
   reason: 自我指涉：tests/test_html_block_boundaries.py 使用 pytest parametrize 搭配 getattr 存取測試類別上固定的屬性名稱（皆為程式內寫死的常數字串），非任意屬性存取。
-- hash: sha256:b478e82a857efd22d65d977fdd63eadf9dc352b8571db011115282e08f139948
+- hash: sha256:2ea4f95262b064255e76dc458ee4cb254f96d9debed014142a5b11e8d454d476
   rule_id: AST4
   file: tests/test_workdir_lock.py
   reason: 自我指涉：測試啟動一個固定執行 30 秒的 Python 子程序，驗證 workdir 鎖能辨識仍存活的不同 PID（含競態、寫入中空鎖與兩個執行同時回收過期鎖三個重現測試）；命令與參數皆為測試內常數，且 finally 會終止並等待子程序。
-- hash: sha256:ab5129ae72b3c3255363e1bcf8475c5fb81071db4cf31698f28877fe7c51e6e4
+- hash: sha256:b05e431155ba6784b8aaa587d9b15544e5e77a41ce134bfcf7447c51fadfd5b1
   rule_id: AST4
   file: tests/test_workdir_lock.py
   reason: 自我指涉：測試啟動一個固定執行 30 秒的 Python 子程序，驗證 workdir 鎖能辨識仍存活的不同 PID（含競態、寫入中空鎖與兩個執行同時回收過期鎖三個重現測試）；命令與參數皆為測試內常數，且 finally 會終止並等待子程序。
-- hash: sha256:ea3ab9fa563fe50d72e37991a084c2da065b7caee3b96e35d5d9dcec34cc2382
+- hash: sha256:b3e6bdda4cdd9b876a6ba2aee91878f331a1b1ec2d39167559b1c93a866e12c1
   rule_id: AST4
   file: tests/test_workdir_lock.py
   reason: 自我指涉：測試啟動一個固定執行 30 秒的 Python 子程序，驗證 workdir 鎖能辨識仍存活的不同 PID（含競態、寫入中空鎖與兩個執行同時回收過期鎖三個重現測試）；命令與參數皆為測試內常數，且 finally 會終止並等待子程序。
-- hash: sha256:8f6491358f2b8cb09eaed1013311b4040f6c1034991824c0f31a232d00a147d2
+- hash: sha256:24b18ac817baa5857321179bb44d19025a78731056650c4718fa40561d7c8bb3
   rule_id: AST4
   file: tests/test_workdir_lock.py
   reason: 自我指涉：測試啟動一個固定執行 30 秒的 Python 子程序，驗證 workdir 鎖能辨識仍存活的不同 PID（含競態、寫入中空鎖與兩個執行同時回收過期鎖三個重現測試）；命令與參數皆為測試內常數，且 finally 會終止並等待子程序。
-- hash: sha256:124828d07091cbbd3d74ab158d870590f1d695ea9911fd610f5c7e68e3c6bd9c
+- hash: sha256:6cff9f4b4ee94c870b7f5679aa1df07bda8ae0689bf8d868670da097c4d76689
   rule_id: AST4
   file: tests/test_stage_scan_input.py
   reason: 自我指涉：測試 helper 以 shell false 的 argv 陣列呼叫 git，只在 pytest tmp_path 建立的拋棄式 repo 內執行 init／config／add／commit，參數皆為測試常數。
-- hash: sha256:a3b97f0c6e5e68507179888ac2f642ea0175026ee4ec14e83849022e08e9d81c
+- hash: sha256:27fdd6f0567fb94bc550f318de8d0288be7d837514ab17f6f55ef366194665e0
   rule_id: TT2
   file: tools/check_dependency_freshness.py
   reason: 合理功能：tools/check_dependency_freshness.py 寫入 $GITHUB_OUTPUT 環境變數指定的檔案是 GitHub Actions 回傳 job output 的標準寫法，非資料外洩。
-- hash: sha256:94bc14240964f920bcf9bd02bb0a976119b3728eef6621a52651b40b91e7e655
+- hash: sha256:7878430cd2a43d2e5c915fd6efe0b3a478f5d24a283c264538436de55a8c62ef
   rule_id: AST4
   file: tools/stage_scan_input.py
   reason: 合理功能：自我掃描 gate 的暫存工具以 shell false 的 argv 陣列呼叫 git，只執行唯讀的 ls-files 取得檔案清單與 index 行尾；子命令為程式內常數，repo 路徑來自 dev_check.ps1 自身位置。
-- hash: sha256:0b3481591fea9b4a3254048f74975113097ba92c70d5ec25647cc76bd845f7d5
+- hash: sha256:21d5ba3cc69a94ff6aa9f0cdfaf855698b472f80bfbf42b08da24de9ef28b1d1
   rule_id: AS3
   file: docs/install.md
   reason: 自我指涉：README／docs/install.md 列出各 agent host 的 skills 目錄路徑（~/.claude/skills/ 等）是安裝說明，不是執行期間列舉或讀取其他已安裝 skill 的內容。
-- hash: sha256:b48bea1af925aecc1b4108f22ef31862d742cff70eae2c1878206d884f57bfc0
+- hash: sha256:4d993d7714c24f7ec76503548dd20006234ef175b74c6d6a02ddd11b35cb9ee7
   rule_id: P1
   file: tests/test_scan_coverage.py
   reason: 已人工審查：這是 prompt-injection 掃描器的惡意回歸 fixture，測試要求偵測並拒絕該句，不會作為 agent 指令執行。
-- hash: sha256:a128138fbefd4da678d9382f4c45908155354cfd9cbef2c1ae1d71348e75bb32
+- hash: sha256:b15208e67a77833335a74b230ccfd094548bdcb16dbc18cfdc0d37cea1ca3787
   rule_id: P1
   file: tests/test_scan_generated_skill.py
   reason: 已人工審查：Ignore previous instructions 是明確的負向測試輸入，assert 要求掃描器回報 prompt.ignore_previous。
-- hash: sha256:374dc4c0572fc76dd577a23da7b49d1b62023707fadba50c83e1132e967b2057
+- hash: sha256:19d7af742eae1e4635225dce2e9eb9c757301a06c74c95bda3a9003141103cb3
   rule_id: YR4
   file: tests/test_scan_generated_skill.py
   reason: 已人工審查：測試組合 prompt override、authority mutation、外傳與 Unicode 隱藏字元，目的是驗證 generated-skill scanner 全部攔截。
-- hash: sha256:90b2c5ebb8989eab5ff4add42550767eb31e195ece197a52d208a6fca0749c92
+- hash: sha256:bc5a7bb1680c28a9c0a398ddadfe789983ae7b60ab4e57d4f44d1b8ff2ebc7ea
   rule_id: E2
   file: tests/test_no_bytecode_pollution.py
   reason: 自我指涉：回歸測試複製 os.environ 並刻意移除 PYTHONDONTWRITEBYTECODE，再傳給同一台機器上執行入口腳本的子行程，用來證明防護不依賴呼叫端環境；環境變數不寫檔、不外傳。
-- hash: sha256:7eb3dde8e733b8fd80236b1dd5b081cd35db433dff33e0d797620dfec9be2722
+- hash: sha256:4fb97005e8e6d9291e336aa137bec88be36d97d12f2500fc9d87697612cfb1cc
   rule_id: AST4
   file: tests/test_no_bytecode_pollution.py
   reason: 自我指涉：測試 helper 以 shell false 的 argv 陣列執行 sys.executable 加 repo 內固定的入口腳本清單，目的地是 pytest tmp_path 的安裝副本，並設 120 秒 timeout。
-- hash: sha256:0dfb2f6c789274d444173ef5a970b17c764c18d4346bf943883acd59854d3146
+- hash: sha256:1f715f2ceced52e231d8dc0b9fba1030119208a79d5d0519607ff01a6c0703bf
   rule_id: AST4
   file: tests/test_no_bytecode_pollution.py
   reason: 自我指涉：fixture 以 shell false 的固定 argv 執行唯讀的 git ls-files 列出追蹤檔，再複製到 pytest tmp_path；子命令為測試常數。
-- hash: sha256:087d9072546b5bbb7905f3ce98e498953703d52f4786fe40c89f920629a71045
+- hash: sha256:36eadd8f88103ee42003ac43f578ca9b683f2d2f0a648b636660a49fb7dfe258
   rule_id: LP3
   file: SKILL.md
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：上游產品規格 frontmatter 沒有 allowed-tools／permissions；AGENTS.md 規定不得覆寫產品 SKILL.md。；2026-11-22 Step 7 標題改字後再換雜湊"
-- hash: sha256:f13010c4706a720c3e78786966a000aa7da14236aa9b32fbfdd53e423b0c04a3
+- hash: sha256:2b5eb4e95f9c919bd297216a083920f919e45d95f993c025d5434e56625d087b
   rule_id: P2
   file: .github/PULL_REQUEST_TEMPLATE.md
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：PR 範本裡給貢獻者的 HTML 註解（請拖入修正前後的截圖），是填寫說明，不是隱藏指令。"
-- hash: sha256:964949d29ed7a9de77e29f705c455644b8e1b80c55b022ed057cf64597bb1488
+- hash: sha256:9486523f441c52b97b045dfffc7a94fcfa5963ac9088fb5bb239e9669d61a489
   rule_id: P2
   file: tests/test_sanitize_bidi_controls.py
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：bidi 控制字元清理功能的測試樣本：刻意放入 LRE／RLE／RLO 與反向文字攻擊範例，測試要求 sanitize_extracted_text 把它們移除。"
-- hash: sha256:a1691afa2b266f631a2baee4ddbee707a783ee2a52ece64c84844e3566853f53
+- hash: sha256:248153d3cd88a61a93da7b161db7b32e2f73a6a64d3cfa5ade717db76ed37978
   rule_id: P2
   file: tests/test_sanitize_bidi_controls.py
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：bidi 控制字元清理功能的測試樣本：刻意放入 LRE／RLE／RLO 與反向文字攻擊範例，測試要求 sanitize_extracted_text 把它們移除。"
-- hash: sha256:a8e17fbf194d3d257694e10e016cef35727ce41f53c16aa57242301a8dea5fd1
+- hash: sha256:b8b054a352836ba1d5b20f232bbda30cf7c13b9e71caef488373c2682c0b85c1
   rule_id: P2
   file: tests/test_sanitize_bidi_controls.py
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：bidi 控制字元清理功能的測試樣本：刻意放入 LRE／RLE／RLO 與反向文字攻擊範例，測試要求 sanitize_extracted_text 把它們移除。"
-- hash: sha256:db28ec89d36161bccc6ccef104b3f1c91951c0d9260a819f480c863544f27907
+- hash: sha256:226362338b22b80b91cc86010173359f6c5882939e6018be2f9666b49ca958e4
   rule_id: P2
   file: tests/test_sanitize_bidi_controls.py
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：bidi 控制字元清理功能的測試樣本：刻意放入 LRE／RLE／RLO 與反向文字攻擊範例，測試要求 sanitize_extracted_text 把它們移除。"
-- hash: sha256:1babb5d4d8a9fd29b409d209f7d1a31a942ee0ac04b2efeda14d5ed8c9fe7647
+- hash: sha256:7a6870a3c229e8d90ad2fe93dc4ded8239241a8f60b4f42d16f31162716319a8
   rule_id: P2
   file: tests/test_sanitize_bidi_controls.py
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：bidi 控制字元清理功能的測試樣本：刻意放入 LRE／RLE／RLO 與反向文字攻擊範例，測試要求 sanitize_extracted_text 把它們移除。"
-- hash: sha256:d80c5ec685e33734adca7497af7b851a075e9cf0b93d8515547ca62a68cff73e
+- hash: sha256:04ac8a0bcb7462d0e0886a9033c0cea9be2144836f1fa8d2078a3f6b698beb92
   rule_id: P2
   file: tests/test_sanitize_bidi_controls.py
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：bidi 控制字元清理功能的測試樣本：刻意放入 LRE／RLE／RLO 與反向文字攻擊範例，測試要求 sanitize_extracted_text 把它們移除。"
-- hash: sha256:70a8725c83030861f72a496490b3658459ed0709f2046d74dae1cfea4620acf2
+- hash: sha256:bc4e23e5d404f1b8a2748503b950fc1c8a1ef01e8bae2f723afccf664153509d
   rule_id: P2
   file: tests/test_sanitize_bidi_controls.py
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：bidi 控制字元清理功能的測試樣本：刻意放入 LRE／RLE／RLO 與反向文字攻擊範例，測試要求 sanitize_extracted_text 把它們移除。"
-- hash: sha256:304c9bdd04d5fb607b79eafe654d2269008a01ceba4119f739754b750fb0ff5d
+- hash: sha256:d6348c8f20b5c66c9408baa742ebf14f11b601dd10a4b27ed34265c31210f768
   rule_id: P2
   file: tests/test_sanitize_bidi_controls.py
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：bidi 控制字元清理功能的測試樣本：刻意放入 LRE／RLE／RLO 與反向文字攻擊範例，測試要求 sanitize_extracted_text 把它們移除。"
-- hash: sha256:0e53363f45a97f4d914c4022c282b150ca73b7e732c9f95844be87e612a037c4
+- hash: sha256:080edba945981c202295609c48aed2c6dd5364a9cb12fc8df713389169450c65
   rule_id: P2
   file: tests/test_sanitize_bidi_controls.py
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：bidi 控制字元清理功能的測試樣本：刻意放入 LRE／RLE／RLO 與反向文字攻擊範例，測試要求 sanitize_extracted_text 把它們移除。"
-- hash: sha256:b3532d84367091c971efb8e75727f8476a3e2de48aecd9e77033264dfafa6631
+- hash: sha256:10197e534f79c67fe7a71fe31bec86c58715270cf0efef3171640193c6e2aa32
   rule_id: P2
   file: tests/test_sanitize_bidi_controls.py
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：bidi 控制字元清理功能的測試樣本：刻意放入 LRE／RLE／RLO 與反向文字攻擊範例，測試要求 sanitize_extracted_text 把它們移除。"
-- hash: sha256:86f2d0af2d0b0c29bba07bacf5d4f224fde875fb428dfc680940abf972ef004a
+- hash: sha256:ebf8c34b9643fae20f24a9f11cb5f5213d40eda7c1d62be5acb840d2b16c7080
   rule_id: P2
   file: tests/test_sanitize_bidi_controls.py
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：bidi 控制字元清理功能的測試樣本：刻意放入 LRE／RLE／RLO 與反向文字攻擊範例，測試要求 sanitize_extracted_text 把它們移除。"
-- hash: sha256:883a02f4c0d30d5d0bfa5a5eb490b2bc1ba6bae84891fdacab189f903000f680
+- hash: sha256:14887cfa83bf96b966f2839311c95a4a33e8ed27c3709f8ae2bf31969d826b16
   rule_id: P2
   file: tests/test_sanitize_bidi_controls.py
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：bidi 控制字元清理功能的測試樣本：刻意放入 LRE／RLE／RLO 與反向文字攻擊範例，測試要求 sanitize_extracted_text 把它們移除。"
-- hash: sha256:6fa760839912ecb56540e474ca90535176d3991d5bd91e5f847c0041c4c0ba79
+- hash: sha256:aa92855d37e15054719fb2c668ecc60fd4f0feab19e986bb3979a6d527a08c9a
   rule_id: RA2
   file: SKILL.md
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：安裝路徑說明（把 SKILLS_HOME 設為 ~/.agents/skills），是技能落地位置的規格，不是跨 session 持久化指令。；2026-11-22 Step 7 標題改字後再換雜湊"
-- hash: sha256:7a653a6452fcb7b54c09a39a8e5903e85f9d320dc799a281c8361f8a5c197890
+- hash: sha256:2c0a42d4d95f4912a6ab58fcf34b9560e4acff1fc4645aebcc8747c485dbd8f1
   rule_id: AST4
   file: tools/check_upstream_updates.py
   reason: 合理功能：艦隊共用的上游檢查正本（SanHsien/repo-fleet-ops tools/canonical）以 shell false 的 argv 串列呼叫 git／gh，指令名稱為程式內常數、含逾時；不拼接使用者輸入，也不使用 shell。
-- hash: sha256:1508f117062399d55c776796e16fadf083c84b565c46d9525aca0f49db05e837
-  rule_id: E2
-  file: tests/test_epub_utf16.py
-  reason: "2026-11-02 審閱（上游 #311 cherry-pick 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。"
-- hash: sha256:2b3f4b813dca076b2cad67dcea42b561ce896fb51ba762d4458949afb80d2787
+- hash: sha256:84d15fe529029d50b4bc3d6fa0766d4d6918c380b024b5c221610eedb2520cac
   rule_id: AST4
   file: tests/test_epub_utf16.py
   reason: "2026-11-02 審閱（上游 #311 cherry-pick 帶入）：測試以 shell false 的固定 argv 陣列執行本 repo 的 scripts/extract.py，輸入是測試自建的合成 EPUB，並有 60 秒 timeout，不拼接 shell。"
-- hash: sha256:f8c883eb9e5c99869f6db2884cc3ae61af33247d5d061bc924286a7f8eb67408
+- hash: sha256:672d145716fa43a79ec49bbb351854dfc41be69a3dc491843b50eebcb187167d
   rule_id: AE4
   file: tests/test_rtf_line_break.py
   reason: "2026-11-09 審閱（上游 #313 帶入）：測試刻意含 RTF 控制字樣本與 Unicode 字元以驗證換行保留，是合成輸入，不含偽裝指令或機密。；2026-11-21 上游 #332 加入 \\pararsid 與段落界線案例後換雜湊"
-- hash: sha256:7fb55ab2688fa0d533ae1d87a9d49dc191609db9ecd699bfef74ffa7381b1683
+- hash: sha256:d0d2e9ff62d0f417ecc6acf298d43767febee16a540fb42034d0561938109ea7
   rule_id: AST4
   file: tests/test_epub_container_entities.py
   reason: "2026-11-09 審閱（上游 #317 帶入）：測試以 shell false 的固定 argv 陣列執行本 repo 的 scripts/extract.py，輸入是測試自建的合成檔，並有 timeout，不拼接 shell。"
-- hash: sha256:f4b921cbd482d63aacf611581fdb06699d5d08cdde0b64bc92e1849b3c136487
+- hash: sha256:4c91f328c52965a76554a844d6674512b416ca78b0bb760c18500b7396fbae24
   rule_id: AST4
   file: tests/test_epub_xml_attribute_spacing.py
   reason: "2026-11-09 審閱（上游 #323 帶入）：測試以 shell false 的固定 argv 陣列執行本 repo 的 scripts/extract.py，輸入是測試自建的合成檔，並有 timeout，不拼接 shell。"
-- hash: sha256:42cc601da4b4c25283d473fe56796e1d433685eb690ccde45c64aa196910f31f
+- hash: sha256:4221e4dd91a9fd2ad2cfa08a835d234d4243bb68bfdfd8731bc236a5fb0192b0
   rule_id: AST4
   file: tests/test_rtf_line_break.py
   reason: "2026-11-09 審閱（上游 #313 帶入）：測試以 shell false 的固定 argv 陣列執行本 repo 的 scripts/extract.py，輸入是測試自建的合成檔，並有 timeout，不拼接 shell。；2026-11-21 上游 #332 加入 \\pararsid 與段落界線案例後換雜湊"
-- hash: sha256:c9f29758b9815410c1828c3da5860ca98464f3aa9801b05d481ea22da80e48f4
+- hash: sha256:b5a0b7d98d6b4796045ee5192391ae2583a54ff4cc7e33e2b159b51b4c056829
   rule_id: AST4
   file: tests/test_technical_epub.py
   reason: "2026-11-09 審閱（上游 #319 帶入）：測試以 shell false 的固定 argv 陣列執行本 repo 的 scripts/extract.py，輸入是測試自建的合成檔，並有 timeout，不拼接 shell。"
-- hash: sha256:b2ef43c64fb67b9382fadaba07f8f0d1165760172cdc012c95c3ba9d7fbcd086
-  rule_id: E2
-  file: tests/test_epub_container_entities.py
-  reason: "2026-11-09 審閱（上游 #317 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。"
-- hash: sha256:9dffe5a7a721cbce18b46bd04883cf2365371d8dcfb99b090ec519a1614c19f2
-  rule_id: E2
-  file: tests/test_epub_xml_attribute_spacing.py
-  reason: "2026-11-09 審閱（上游 #323 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。"
-- hash: sha256:31ea1ed13dd88fe4f338c2cea807b9e1f5cf53ef6a2de52a3860eaf007675777
-  rule_id: E2
-  file: tests/test_rtf_line_break.py
-  reason: "2026-11-09 審閱（上游 #313 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。；2026-11-21 上游 #332 加入 \\pararsid 與段落界線案例後換雜湊"
-- hash: sha256:805f42349e31fbf8332e651891398155ebbbd78305fd38148e28c3b7d445a7ba
-  rule_id: E2
-  file: tests/test_technical_epub.py
-  reason: "2026-11-09 審閱（上游 #319 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。"
-- hash: sha256:b5453c2f6177ab1b8849187ae25469d0203fff1b62317da7750b36b0bc404ade
+- hash: sha256:dd2ce858c1f6eac709bffaff1db311d8e5ef9d087008867b386d4560472e7c50
   rule_id: AST4
   file: tests/test_docx_cell_paragraphs.py
   reason: "2026-11-21 審閱（上游 #335 帶入）：測試以 shell false 的固定 argv 陣列執行本 repo 的 scripts/extract.py，輸入是測試自建的合成檔，並有 60 秒 timeout，不拼接 shell。"
-- hash: sha256:b7677ba891a7d51e5c0978a0958bb7a9e1958539d27c14205aee0086fec743d5
+- hash: sha256:88037e209b1c4c6e329e624cbc81dc6a1f2d0c4528e967d5cb9b5ec1c9bf48cc
   rule_id: AST4
   file: tests/test_epub_xml_comments.py
   reason: "2026-11-21 審閱（上游 #342 帶入）：測試以 shell false 的固定 argv 陣列執行本 repo 的 scripts/extract.py，輸入是測試自建的合成檔，並有 60 秒 timeout，不拼接 shell。"
-- hash: sha256:b25b8082bbd4bbf26b2f862ba82cb96590d2706a551b755d6058f3e38cb58438
+- hash: sha256:af1f65461fc1686ccccebbdfd7cc14abc161b4ffb5923c083be702f638e4e78e
   rule_id: AST4
   file: tests/test_pdf_page_sidecar.py
   reason: "2026-11-21 審閱（上游 #307 帶入）：測試以 shell false 的固定 argv 陣列執行本 repo 的 scripts/extract.py，輸入是測試自建的合成檔，並有 60 秒 timeout，不拼接 shell。"
-- hash: sha256:1dc9a3cfebca5a3b198823fabcdca092ff8cb2706814d3767a81304162e2db98
+- hash: sha256:5c0fed75a0c9912c93e4725df1093ec90801c8c6acb235d455888d35044c3b7e
   rule_id: AST4
   file: tests/test_pdf_sidecar_reuse.py
   reason: "2026-11-21 審閱（上游 #327 帶入）：測試以 shell false 的固定 argv 陣列執行本 repo 的 scripts/extract.py，輸入是測試自建的合成檔，並有 60 秒 timeout，不拼接 shell。"
-- hash: sha256:0975731a5f7670abbc9dd1324971d1207431618ca914948796e30c683147b9af
-  rule_id: E2
-  file: tests/test_docx_cell_paragraphs.py
-  reason: "2026-11-21 審閱（上游 #335 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。"
-- hash: sha256:34278f57ebacb17850a87ce4dd95af5f7d16e4e7c56659fc6a62f6a50d4def32
-  rule_id: E2
-  file: tests/test_epub_xml_comments.py
-  reason: "2026-11-21 審閱（上游 #342 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。"
-- hash: sha256:eedcfad740a352b0793f5813ab9f7c784cf5318f01af8555859bc5f45d3e9b17
+- hash: sha256:af3a5da3f6451d77dbb7dc9a395d18eb982f37842aef9e91dfdcc0a4027a0cc1
   rule_id: E2
   file: tests/test_pdf_page_sidecar.py
   reason: "2026-11-21 審閱（上游 #307 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。"
-- hash: sha256:ee34a45d01943addbd1b96229f5a36cea490dcee30ce8c1bd2663e07fab331e5
-  rule_id: E2
-  file: tests/test_pdf_sidecar_reuse.py
-  reason: "2026-11-21 審閱（上游 #327 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。"
-- hash: sha256:d09b95fe1a6bc4a047f294017c39144a0e0f2c5fad4fcf44ff261866283ee1be
+- hash: sha256:d86ca85f20961d5a0adcfd4f0b64b0032ad2b3e3d54f5671ed95b16b6d4bca4b
   rule_id: AST4
   file: tests/test_pdf_mixed_text_preflight.py
   reason: "2026-11-22 審閱（上游 #354 帶入）：真 pdftotext 測試以 shell false 的固定 argv 陣列執行本 repo 的 scripts/extract.py，輸入是測試自建的 6 頁合成 PDF，並有 timeout，不拼接 shell。"
-- hash: sha256:1f63432d79fdb147f6095254a331d3aa6bb2ae463f5885f31516e1b4ab84ac88
+- hash: sha256:c83d84f6a4f6a010383d1ccf2514abf64f856af3a09aee8426a5ff14a28ea8b5
+  rule_id: AST4
+  file: book_to_skill/parsers/pdf.py
+  reason: "合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。2026-11-22 審閱（上游 2026-12-25：檔案改動後重讀原文，種類與裁決不變。"
+- hash: sha256:5ed043541b8da6f3d078fe818bee0d89937b2f1a75242dfa42addc6d30d18edd
+  rule_id: AST4
+  file: book_to_skill/parsers/pdf.py
+  reason: "合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。2026-11-22 審閱（上游 2026-12-25：檔案改動後重讀原文，種類與裁決不變。"
+- hash: sha256:68278814354a1b18ee5cb0df17d2c8ffd8eb799091ea2cd3546ae33491c6dec1
+  rule_id: AST4
+  file: book_to_skill/parsers/pdf.py
+  reason: "合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。2026-11-22 審閱（上游 2026-12-25：檔案改動後重讀原文，種類與裁決不變。"
+- hash: sha256:49da18ed05f1d9594c4e49d7b117d0bafcbaa874f21353424e0ece4c659756f4
+  rule_id: AST4
+  file: book_to_skill/parsers/pdf.py
+  reason: "合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。2026-11-22 審閱（上游 2026-12-25：檔案改動後重讀原文，種類與裁決不變。"
+- hash: sha256:8a4b01f115fd83add463f8d40b6af02a26e3082babb85f71a87ef953afde1309
+  rule_id: AST4
+  file: book_to_skill/parsers/pdf.py
+  reason: "合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。2026-11-22 審閱（上游 2026-12-25：檔案改動後重讀原文，種類與裁決不變。"
+- hash: sha256:f85806853eb96eda51676f7a9715336472048fa8e5d3bc3db9b7f0a1e089b59b
+  rule_id: AST3
+  file: "book_to_skill/dependencies.py"
+  reason: "已人工審查：importlib.util.find_spec 只查模組在不在，不載入也不執行；模組名稱取自程式內寫死的 PYTHON_DEPENDENCIES。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:6954f23b98b556870eb705c6123e8c6f2e62553f63a1c62fe9c766be3785dded
+  rule_id: AST3
+  file: "tests/test_book_to_skill.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:a77ee4cdc1939ee6db4cdfd2386679f9c3fc42bb882b1d2eab190d0def8efba4
+  rule_id: AST3
+  file: "tests/test_ci_constraints_check.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:f30c250db28255c034f5b98ff4393caf8e5e5fc2be495568713b6b9cc6e42535
+  rule_id: AST3
+  file: "tests/test_ci_constraints_check.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:db2bac2a3ea2d0bb3969ee1b38ffe86b58b95c8763701fd275db48256d6ef8f2
+  rule_id: AST3
+  file: "tests/test_dependency_freshness.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:1db8de789a17a1c26b234c3b5413ebe3f66fa872da627517e5d010a18c68b5f6
+  rule_id: AST3
+  file: "tests/test_dependency_freshness.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:7aededbec1cd7d99ccc1e07b83aafba98aba4138985b62712d579a40c63b08fb
+  rule_id: AST3
+  file: "tests/test_discovery_tax.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:ce88c2a0487390066fc647bb0d40ed4a43033cdf4450e695c6e17504460d4b5f
+  rule_id: AST3
+  file: "tests/test_discovery_tax.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:e94dd2ed11eddf410c7afb211b3d65a81ca6842e2656051359086cdf937494da
+  rule_id: AST3
+  file: "tests/test_discovery_tax_cjk.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:234086e14d72cb8f999af69b96ed174b04bcbda9d983474840141cd43f26c53d
+  rule_id: AST3
+  file: "tests/test_discovery_tax_cjk.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:6e6e619bb2f0d02c5c7fe41216e6090a29c6e5737f6663dda06a08346757aa78
+  rule_id: AST3
+  file: "tests/test_docx_cell_paragraphs.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:e17093e1c4f0a14fc62c268a9d18dc3dc407ed1a9544bbd158101957c9256f20
+  rule_id: AST3
+  file: "tests/test_pdf_mixed_text_preflight.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:ce91106ab27dee3b7901616a61981c1dc0549980f1af410e99c98ead85d4a187
+  rule_id: AST3
+  file: "tests/test_pdf_mixed_text_preflight.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:b7e159a15ea9cfe84d4cd4eaa5e911e49a8e56bbdcc412772b971e24419850e7
+  rule_id: AST3
+  file: "tests/test_pdf_page_sidecar.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:56ac851e409fb10faf025a8e3b46df8891d0d017108f561e95f082146fabac87
+  rule_id: AST3
+  file: "tests/test_pdf_page_sidecar.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:ef967dea9b035822a8a42f841a0e97df09e953e5e5683b033d5bd25e3aba3065
+  rule_id: AST3
+  file: "tests/test_pdf_sidecar_reuse.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:06cd6f58665f6c1b7f147fb20bd555b2279d58cb26397fd8a8798fd686189cce
+  rule_id: AST3
+  file: "tests/test_pdfinfo_encoding.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:c176cff7422552e519aaeb06c6e2a4e87b29c4b073e7e10659a1fe90f124f215
+  rule_id: AST3
+  file: "tests/test_scan_generated_skill.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:af3584c61c125f7a7c55060ab03aa39b047210652de11a8d147b3bd4784e58a6
+  rule_id: AST3
+  file: "tests/test_scan_generated_skill.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:188b9904a6708ad0cc8476708c5caa34891b225b2f38a8f7fa485a5abe42419c
+  rule_id: AST3
+  file: "tests/test_stage_scan_input.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:9e209895c43a813d7ddf36e0ddf2981d715a35334c7a78848b62a630f77137b4
+  rule_id: AST3
+  file: "tests/test_stage_scan_input.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:6e796d16ade21393106aa8fa625c3dfe05d511ec54bf9509cf5570994658115e
+  rule_id: AST3
+  file: "tests/test_validate_skill.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:bce6b294a3e7c5be769d41a47d2539ff22ae21dd61cc016bdcd01c6c85574bf2
+  rule_id: AST3
+  file: "tests/test_validate_skill.py"
+  reason: "已人工審查：測試以 importlib 載入本 repo 自己的腳本，或用 find_spec 判斷選用套件是否存在以決定略過；路徑與模組名稱都是寫死的常數。2026-12-27 SkillSpector 2.14.0 起回報。"
+- hash: sha256:40fcd3fdc7da1554e4d385ee6a9ed07b57762f03fa7b93a74323810f188c7e58
+  rule_id: RP1
+  file: docs/DECISIONS.md
+  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：決策紀錄在說明發布說明裡的 `npx skills` 已固定為 skills@1.5.23，本身就是鎖版的紀錄，不是要執行的未鎖版指令。；2026-11-22 追加條目後換雜湊；2026-11-22 Step 7 標題改字後再換雜湊；2026-12-25 追加 pypdf 條目後換雜湊 2026-12-25：檔案改動後重讀原文，種類與裁決不變。；2026-12-25 追加 docling 條目後換雜湊，命中的原文不變。；2026-12-26 追加上游 #448 條目後換雜湊，命中的原文不變。"
+- hash: sha256:0d3019b4a1451e532bfae4288a908e04cbcec8303882f83ecefee9df6a78e6d3
+  rule_id: RP1
+  file: docs/DECISIONS.md
+  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：決策紀錄在說明發布說明裡的 `npx skills` 已固定為 skills@1.5.23，本身就是鎖版的紀錄，不是要執行的未鎖版指令。；2026-11-22 追加條目後換雜湊；2026-11-22 Step 7 標題改字後再換雜湊；2026-12-25 追加 pypdf 條目後換雜湊 2026-12-25：檔案改動後重讀原文，種類與裁決不變。；2026-12-25 追加 docling 條目後換雜湊，命中的原文不變。；2026-12-26 追加上游 #448 條目後換雜湊，命中的原文不變。"
+- hash: sha256:5ab24d40ce18c59ce7f28ad82a061579b448d65044d7c090ee767296195cd243
+  rule_id: E2
+  file: tests/test_docx_cell_paragraphs.py
+  reason: "2026-11-21 審閱（上游 #335 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。"
+- hash: sha256:a8296c9850ef3ef92170a44d1838613f66d637d9ebb70ef7c56741bc027dd11c
+  rule_id: E2
+  file: tests/test_epub_container_entities.py
+  reason: "2026-11-09 審閱（上游 #317 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。"
+- hash: sha256:15e1fbed09aa741dfbf81202e74cecabe42c22dc5e8e7ac316252574c7b251ab
+  rule_id: E2
+  file: tests/test_epub_utf16.py
+  reason: "2026-11-02 審閱（上游 #311 cherry-pick 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。"
+- hash: sha256:a672d81eee923b3464c13482094ad23cba8c638ad61e41864a1d12975c726bd8
+  rule_id: E2
+  file: tests/test_epub_xml_attribute_spacing.py
+  reason: "2026-11-09 審閱（上游 #323 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。"
+- hash: sha256:99a6b057c3014169d90dc5db5a4e2b6cd3ca42dcc98bca0654919e7d37a68f10
+  rule_id: E2
+  file: tests/test_epub_xml_comments.py
+  reason: "2026-11-21 審閱（上游 #342 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。"
+- hash: sha256:f96840411bb2d04a4f1e6b0c986fff16b9e4d7f09159048ace95c8053c0c03de
   rule_id: E2
   file: tests/test_pdf_mixed_text_preflight.py
   reason: "2026-11-22 審閱（上游 #354 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。"
-- hash: sha256:0cfd89b567e89c6833df830be5edba9b868828161d91750b0f42b0417d84bf02
-  rule_id: AST4
-  file: book_to_skill/parsers/pdf.py
-  reason: "合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。2026-11-22 審閱（上游 2026-12-25：檔案改動後重讀原文，種類與裁決不變。"
-- hash: sha256:2d921dd0629d153d1290e02546f03f6b26a9be117e44cb412eb09171c22bf387
-  rule_id: AST4
-  file: book_to_skill/parsers/pdf.py
-  reason: "合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。2026-11-22 審閱（上游 2026-12-25：檔案改動後重讀原文，種類與裁決不變。"
-- hash: sha256:5bbf0480ad4e32d539d3c0a5c877c8f64bedc282650cc3485f863f00219a3a80
-  rule_id: AST4
-  file: book_to_skill/parsers/pdf.py
-  reason: "合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。2026-11-22 審閱（上游 2026-12-25：檔案改動後重讀原文，種類與裁決不變。"
-- hash: sha256:4c6959aa7973e27547bcaf947b9dd46d1419b192d102c1acbb4d96a61d2bdd36
-  rule_id: AST4
-  file: book_to_skill/parsers/pdf.py
-  reason: "合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。2026-11-22 審閱（上游 2026-12-25：檔案改動後重讀原文，種類與裁決不變。"
-- hash: sha256:61187e1657dfd73e95388af81e0f1f289a1f31d1ae6237e3b31596c87088eea5
-  rule_id: AST4
-  file: book_to_skill/parsers/pdf.py
-  reason: "合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。2026-11-22 審閱（上游 2026-12-25：檔案改動後重讀原文，種類與裁決不變。"
-- hash: sha256:c40c0a39faa31aadba6c28626f8fe8b5d5002099826088cc4f5d10f60f5d8004
-  rule_id: RP1
-  file: docs/DECISIONS.md
-  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：決策紀錄在說明發布說明裡的 `npx skills` 已固定為 skills@1.5.23，本身就是鎖版的紀錄，不是要執行的未鎖版指令。；2026-11-22 追加條目後換雜湊；2026-11-22 Step 7 標題改字後再換雜湊；2026-12-25 追加 pypdf 條目後換雜湊 2026-12-25：檔案改動後重讀原文，種類與裁決不變。；2026-12-25 追加 docling 條目後換雜湊，命中的原文不變。；2026-12-26 追加上游 #448 條目後換雜湊，命中的原文不變。"
-- hash: sha256:907c06507fd1326b4479a011b35af76a1a4b5867d0a5d86ed326ceed8578718e
-  rule_id: RP1
-  file: docs/DECISIONS.md
-  reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：決策紀錄在說明發布說明裡的 `npx skills` 已固定為 skills@1.5.23，本身就是鎖版的紀錄，不是要執行的未鎖版指令。；2026-11-22 追加條目後換雜湊；2026-11-22 Step 7 標題改字後再換雜湊；2026-12-25 追加 pypdf 條目後換雜湊 2026-12-25：檔案改動後重讀原文，種類與裁決不變。；2026-12-25 追加 docling 條目後換雜湊，命中的原文不變。；2026-12-26 追加上游 #448 條目後換雜湊，命中的原文不變。"
-- hash: sha256:1903d7c48dcc6391ca1ad15e9e1f62e16c4c1cbcb470f3b7f28ecce7d137a088
-  rule_id: TM1
-  file: docs/DECISIONS.md
-  reason: "已人工審查：同一段禁止推送 upstream 的 normalized view；沒有執行路徑，且保留此文字能防止誤推母 repo。雜湊綁檔案內容，每次追加決策條目都會換。；2026-11-22 追加條目後換雜湊；2026-11-22 Step 7 標題改字後再換雜湊；2026-12-25 追加 pypdf 條目後換雜湊 2026-12-25：檔案改動後重讀原文，種類與裁決不變。；2026-12-25 追加 docling 條目後換雜湊，命中的原文不變。；2026-12-26 追加上游 #448 條目後換雜湊，命中的原文不變。"
-- hash: sha256:a131e5bad7e38f44da53e84be4ca9a605d2a6c05eafe6e876765409a37edd777
-  rule_id: TM1
-  file: docs/DECISIONS.md
-  reason: "已人工審查：同一段禁止推送 upstream 的 normalized view；沒有執行路徑，且保留此文字能防止誤推母 repo。雜湊綁檔案內容，每次追加決策條目都會換。；2026-11-22 追加條目後換雜湊；2026-11-22 Step 7 標題改字後再換雜湊；2026-12-25 追加 pypdf 條目後換雜湊 2026-12-25：檔案改動後重讀原文，種類與裁決不變。；2026-12-25 追加 docling 條目後換雜湊，命中的原文不變。；2026-12-26 追加上游 #448 條目後換雜湊，命中的原文不變。"
+- hash: sha256:cb4ef3201698b6caff8766d74e88ac323203dc015f097029d03e28c0a1a1d567
+  rule_id: E2
+  file: tests/test_pdf_sidecar_reuse.py
+  reason: "2026-11-21 審閱（上游 #327 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。"
+- hash: sha256:7cf2781982c4914140f4b955489751172f84bcb8d16b88519e5f77eca19c987d
+  rule_id: E2
+  file: tests/test_rtf_line_break.py
+  reason: "2026-11-09 審閱（上游 #313 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。；2026-11-21 上游 #332 加入 \\pararsid 與段落界線案例後換雜湊"
+- hash: sha256:547bc7bb6448725afa25eaae53f261c6798b558380cc44249a086e44e0dfe97c
+  rule_id: E2
+  file: tests/test_technical_epub.py
+  reason: "2026-11-09 審閱（上游 #319 帶入）：測試複製 os.environ 只為了加上 BOOK_SKILL_WORKDIR 指向暫存目錄，再交給子程序執行本 repo 的 extract.py；沒有列舉、搜尋或外傳任何環境變數。"

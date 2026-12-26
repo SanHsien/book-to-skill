@@ -787,3 +787,9 @@ StandardPdfPipeline 文字／表格／fallback 驗收，因尚無既有本機模
 - #444 不適用：修的是 `SKILL.md` 說明欄裡的 `<query>`，本 fork 沒有搜尋模式，說明欄沒有這種字樣。
 
 水位：commit `c5eb6e8`；PR `#453`；issue `#451` 不變。
+
+## 2026-12-27：SkillSpector 前進到 2.14.0（`51e055b6`）
+
+- 指紋綁掃描器版本，所以全部重算：同一筆 finding 以新舊版本各算一次，對得上已審條目的搬移並保留理由。
+- 新增條目都是 `importlib` 相關的 AST3（2.14.0 才開始回報），逐筆看過：載入本 repo 自己的腳本，或只查選用套件在不在。測試傳遞環境變數的 E2 由 HIGH 降為 LOW，理由不變。
+- `reviewed_partials` 新增四個檔、移除已能完整檢查的 `README.en.md`；四個檔都人工讀過，沒有經 shell 組字串或下載執行。
