@@ -50,16 +50,19 @@ jobs:
       - name: Install declared optional parsers without Docling models
         # Exact versions come from requirements-ci-parsers.txt; pyproject.toml
         # already pins pypdf, pdfminer.six and python-docx.
-        run: python -m pip install -c requirements-ci-parsers.txt pytest -e ".[html,epub,docx,pdf,rtf]"
+        # A venv keeps the packages preinstalled on the Windows runner out of the pin check.
+        run: |
+          python -m venv .venv
+          .venv/Scripts/python -m pip install -c requirements-ci-parsers.txt pytest -e ".[html,epub,docx,pdf,rtf]"
       - name: Verify every installed package is pinned at the installed version
         # -c only constrains what pip installs; a new transitive dependency
         # missing from the constraints file would still float.
-        run: python tools/check_ci_constraints.py --extras html,epub,docx,pdf,rtf
+        run: .venv/Scripts/python tools/check_ci_constraints.py --extras html,epub,docx,pdf,rtf
       - name: Require preferred parser dependencies
-        run: python -c "import bs4, ebooklib, docx, trafilatura, pypdf, defusedxml"
+        run: .venv/Scripts/python -c "import bs4, ebooklib, docx, trafilatura, pypdf, defusedxml"
       - name: Exercise generated preferred-parser fixtures
         run: >-
-          python -m pytest tests/test_preferred_parser_adoption.py
+          .venv/Scripts/python -m pytest tests/test_preferred_parser_adoption.py
           tests/test_html_inline_continuity.py tests/test_html_boilerplate_extraction.py
           tests/test_parser_security_compatibility.py -q
 

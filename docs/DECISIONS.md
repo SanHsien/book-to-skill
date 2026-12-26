@@ -780,3 +780,10 @@ StandardPdfPipeline 文字／表格／fallback 驗收，因尚無既有本機模
 維護者只使用 Windows（2026-12-22 決定不維護 macOS 與 Linux）。主測試與選配解析器測試改在 Windows 跑，Python 只留最低版 3.9 與最新版 3.13。`requirements-ci-parsers.txt` 因此多釘一個 `colorama`。同步上游時不要帶回 Linux 測試矩陣。
 
 **重審條件**：要在 Linux 或 macOS 上實際使用時。
+
+## 2026-12-26：上游 `c5eb6e8`（#444）與 PR #453
+
+- #453 採用（未合併）：`Chapter 100` 以後的標題抓不到，120 章的合成文字只算出 99 章；改成最多三位數後正確，四位數年份仍排除。
+- #444 不適用：修的是 `SKILL.md` 說明欄裡的 `<query>`，本 fork 沒有搜尋模式，說明欄沒有這種字樣。
+
+水位：commit `c5eb6e8`；PR `#453`；issue `#451` 不變。

@@ -30,6 +30,11 @@ class TestMethodIsReported:
         assert result["chapters_detected"] == 3
         assert result["chapters_method"] == "numeric"
 
+    def test_three_digit_chapters_are_counted_and_years_are_not(self):
+        text = "".join(f"Chapter {n}. Example\nBody text.\n\n" for n in range(1, 121))
+        structure = detect_structure(text + "Chapter 2025. Example\n")
+        assert structure["chapters_detected"] == 120
+
     def test_markdown_headings_report_structural(self):
         text = "# Book\n\n" + "\n\n".join(
             f"## Section {n}\n{CHAPTER_BODY}" for n in (1, 2, 3)

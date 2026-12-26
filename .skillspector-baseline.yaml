@@ -215,7 +215,7 @@ fingerprints:
   rule_id: RA2
   file: SKILL.md
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：安裝路徑說明（把 SKILLS_HOME 設為 ~/.agents/skills），是技能落地位置的規格，不是跨 session 持久化指令。；2026-11-22 Step 7 標題改字後再換雜湊"
-- hash: sha256:8379c8b0ed34852444f89e287c97891220447a551565c86e8fd6f05ee7d87156
+- hash: sha256:7a653a6452fcb7b54c09a39a8e5903e85f9d320dc799a281c8361f8a5c197890
   rule_id: AST4
   file: tools/check_upstream_updates.py
   reason: 合理功能：艦隊共用的上游檢查正本（SanHsien/repo-fleet-ops tools/canonical）以 shell false 的 argv 串列呼叫 git／gh，指令名稱為程式內常數、含逾時；不拼接使用者輸入，也不使用 shell。
@@ -323,19 +323,19 @@ fingerprints:
   rule_id: AST4
   file: book_to_skill/parsers/pdf.py
   reason: "合理功能：本工具的核心功能就是呼叫外部轉檔程式（pdftotext、ebook-convert）進行文件解析，以及內部維運腳本呼叫 git／gh 檢查上游狀態；參數皆為固定字面值或程式內驗證過的路徑，不會拼接任意使用者輸入。2026-11-22 審閱（上游 2026-12-25：檔案改動後重讀原文，種類與裁決不變。"
-- hash: sha256:9a0a8f22161f9cbf9218200161076ac77553ccd3420e2518665daf90df7261be
+- hash: sha256:c40c0a39faa31aadba6c28626f8fe8b5d5002099826088cc4f5d10f60f5d8004
   rule_id: RP1
   file: docs/DECISIONS.md
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：決策紀錄在說明發布說明裡的 `npx skills` 已固定為 skills@1.5.23，本身就是鎖版的紀錄，不是要執行的未鎖版指令。；2026-11-22 追加條目後換雜湊；2026-11-22 Step 7 標題改字後再換雜湊；2026-12-25 追加 pypdf 條目後換雜湊 2026-12-25：檔案改動後重讀原文，種類與裁決不變。；2026-12-25 追加 docling 條目後換雜湊，命中的原文不變。；2026-12-26 追加上游 #448 條目後換雜湊，命中的原文不變。"
-- hash: sha256:14d259625ea016686a23d9877173d111ed61db6dee23889214ea3e94af34949a
+- hash: sha256:907c06507fd1326b4479a011b35af76a1a4b5867d0a5d86ed326ceed8578718e
   rule_id: RP1
   file: docs/DECISIONS.md
   reason: "2026-10-24 隨 SkillSpector 2.12.0 審閱：決策紀錄在說明發布說明裡的 `npx skills` 已固定為 skills@1.5.23，本身就是鎖版的紀錄，不是要執行的未鎖版指令。；2026-11-22 追加條目後換雜湊；2026-11-22 Step 7 標題改字後再換雜湊；2026-12-25 追加 pypdf 條目後換雜湊 2026-12-25：檔案改動後重讀原文，種類與裁決不變。；2026-12-25 追加 docling 條目後換雜湊，命中的原文不變。；2026-12-26 追加上游 #448 條目後換雜湊，命中的原文不變。"
-- hash: sha256:32df040b52c186d69bc787e031f92ae52c9e1263f8908657e4b2955a3c51e090
+- hash: sha256:1903d7c48dcc6391ca1ad15e9e1f62e16c4c1cbcb470f3b7f28ecce7d137a088
   rule_id: TM1
   file: docs/DECISIONS.md
   reason: "已人工審查：同一段禁止推送 upstream 的 normalized view；沒有執行路徑，且保留此文字能防止誤推母 repo。雜湊綁檔案內容，每次追加決策條目都會換。；2026-11-22 追加條目後換雜湊；2026-11-22 Step 7 標題改字後再換雜湊；2026-12-25 追加 pypdf 條目後換雜湊 2026-12-25：檔案改動後重讀原文，種類與裁決不變。；2026-12-25 追加 docling 條目後換雜湊，命中的原文不變。；2026-12-26 追加上游 #448 條目後換雜湊，命中的原文不變。"
-- hash: sha256:2ef74ab5fda6ab4b874c8e6cfa8bec84bbe1d761b833837c03df76d1074a8bae
+- hash: sha256:a131e5bad7e38f44da53e84be4ca9a605d2a6c05eafe6e876765409a37edd777
   rule_id: TM1
   file: docs/DECISIONS.md
   reason: "已人工審查：同一段禁止推送 upstream 的 normalized view；沒有執行路徑，且保留此文字能防止誤推母 repo。雜湊綁檔案內容，每次追加決策條目都會換。；2026-11-22 追加條目後換雜湊；2026-11-22 Step 7 標題改字後再換雜湊；2026-12-25 追加 pypdf 條目後換雜湊 2026-12-25：檔案改動後重讀原文，種類與裁決不變。；2026-12-25 追加 docling 條目後換雜湊，命中的原文不變。；2026-12-26 追加上游 #448 條目後換雜湊，命中的原文不變。"
