@@ -3,6 +3,16 @@ name: CI
 on:
   push:
     branches: [main]
+    # 只改維護紀錄的推送不跑；PR 不過濾，因為有必過檢查。
+    paths-ignore:
+      - AGENTS.md
+      - FORK.md
+      - REVIEW.md
+      - ROADMAP.md
+      - docs/DECISIONS.md
+      - docs/DEVELOPMENT.md
+      - docs/UPSTREAM.md
+      - tools/upstream_baseline.json
   pull_request:
     # `edited` so the PR-description gate re-runs when a contributor fixes the
     # template in the GitHub UI (a body edit does not fire opened/synchronize).
