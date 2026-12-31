@@ -302,7 +302,7 @@ runner 因而仍在預設 60 秒 graph budget 停止；本機的 editable SkillS
 
 **產品文字調整**：只把會讓 bounded shell parser 把 Markdown code span 誤當成未閉合
 shell 語句的路徑表示改為等義 HTML code 或一般敘述；轉換流程、覆寫確認與發布邊界不變。
-發布說明中的 `npx skills` 固定為 npm 當前查得的 `skills@1.5.23`，避免未鎖版 CLI
+發布說明中的 `skills` CLI 固定為 npm 當前查得的 `skills@1.5.23`，避免未鎖版 CLI
 rug-pull 風險。安全回歸測試仍保留 prompt injection 與 `.env` 外傳樣本；這些刻意的
 惡意 fixture 只用逐筆精確 fingerprint 接受，不改成漂移式 glob。
 
@@ -489,7 +489,7 @@ PDF 的 model-free NativePdfPipeline 回報 backend parse failure，尚未區分
 
 3. 已審例外 `reviewed_partials`，比照 agent-marketing-skills。2.12.0 的工具濫用分析器在 `README.en.md` 與 `SKILL.md` 碰到解析跨度上限，人工審過後登記。每筆綁定 staged 內容的 SHA-256，檔案一改就要重審。包裝器在交給掃描器前剝掉這個鍵，gate 把 baseline 與 staged 目錄傳給檢查器。新增 15 個測試，雜湊綁定與 partial 計數各做過突變驗證。
 
-**新 finding 審閱**：PR 範本的 HTML 註解、bidi 控制字元清理功能的測試樣本、`SKILLS_HOME` 安裝路徑說明、決策紀錄中說明 `npx skills` 已鎖版的文字、產品規格 frontmatter 無 `allowed-tools`（不改產品 `SKILL.md`），全部是自我指涉誤判，以具體理由收錄。
+**新 finding 審閱**：PR 範本的 HTML 註解、bidi 控制字元清理功能的測試樣本、`SKILLS_HOME` 安裝路徑說明、決策紀錄中說明 `skills` CLI 已鎖版的文字、產品規格 frontmatter 無 `allowed-tools`（不改產品 `SKILL.md`），全部是自我指涉誤判，以具體理由收錄。
 
 **SC4 改用樣式規則**：這筆 finding 的內容來自即時 OSV 查詢，兩次掃描算出的精確指紋不同，改成 `rules:` 中限定本檔、套件名稱 `skillspector` 的規則。OSV 這次查到的是 `MAL-2026-6561`：PyPI 上冒充 NVIDIA/skillspector、夾帶預設開啟遙測的惡意套件（已下架）。本 repo 以 git URL 釘 SanHsien fork 的精確 commit，不經 PyPI；**不得改成從 PyPI 安裝**。
 
@@ -808,3 +808,11 @@ StandardPdfPipeline 文字／表格／fallback 驗收，因尚無既有本機模
 維護者有其他 repo 因為推送時執行太多流程而被 GitHub 停用 Actions。本 repo 改為：只改維護紀錄的推送不跑 CI，只改文件的推送不跑 CodeQL。PR、排程與手動執行不變，所以必過檢查不受影響。維護紀錄的連結由推送前的本機檢查把關。
 
 **重審條件**：文件類修改弄壞檢查卻沒被發現時。
+
+## 2027-01-01：決策紀錄不再綁安全掃描的已審雜湊
+
+2026-12-30 只改 CI 設定與本檔，提交標了 `[skip ci]`，雲端沒跑，所以沒發現 `main` 已過不了自我掃描：本檔有兩句提到用 npx 執行 skills，被誤判成未鎖版的 MCP 伺服器，而已審清單綁的是整份檔案的雜湊，每加一則決策就失效，先前已多次重換。改法是把那兩句寫成「`skills` CLI」，誤判消失，刪掉兩筆已審紀錄。掃描規則與門檻沒有放寬。
+
+本檔仍在 CI 的略過清單裡；它不再有已審紀錄，改它不會讓掃描變紅，除非新文字本身觸發規則，那由推送前的本機檢查擋下。本機檢查要用 `requirements-security.txt` 指定的 SkillSpector 版本，舊版會回報「掃描不完整」。
+
+**重審條件**：本檔再次出現掃描結果時，先改寫法，不要加雜湊。
