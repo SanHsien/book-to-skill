@@ -17,6 +17,8 @@ on:
     # `edited` so the PR-description gate re-runs when a contributor fixes the
     # template in the GitHub UI (a body edit does not fire opened/synchronize).
     types: [opened, synchronize, reopened, edited]
+  # 被略過的推送可以手動補跑。
+  workflow_dispatch:
 
 permissions:
   contents: read

@@ -12,6 +12,8 @@ on:
   schedule:
     # Weekly scan so newly-disclosed query packs catch latent issues.
     - cron: "27 4 * * 1"
+  # 被略過的推送可以手動補跑。
+  workflow_dispatch:
 
 permissions:
   contents: read
